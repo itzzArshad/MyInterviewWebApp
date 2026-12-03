@@ -75,6 +75,15 @@ permanent IDs for your progress — rename titles freely, never slugs. Bundled s
 
 Prompt templates: `backend/src/main/resources/prompts/` (`lesson-prompt.md` + `sections-*.md`).
 
+## Notes on any topic
+
+**Notes → New note** (or **Add a note** on any lesson page): type a topic and an optional focus → **Copy notes prompt** →
+ChatGPT / Claude → paste the whole answer → pick a folder and tags → **Save note**. The prompt
+(`backend/src/main/resources/prompts/note-prompt.md`) asks for front matter (title, summary, tags) and sections
+Overview → Key concepts → How it works → Examples → Pitfalls → Interview angle → Cheat sheet. Notes render exactly
+like lessons (highlighted code, tables, Mermaid, callouts such as `> **Tip:**`) and are organised in nested folders
+with tags, pins and favourites. Each note is saved in PostgreSQL and mirrored to `academy-content/notes/<folders>/<note>.md`.
+
 ## Deploying
 
 See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — Vercel (`learn.arshadarif.in`) + Render (API) + Neon (PostgreSQL), all free.
@@ -86,7 +95,7 @@ See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — Vercel (`learn.arshadarif.i
 - [x] **Lesson authoring & deployment prep**: master prompt + 155-topic list, paste-to-lesson editor (CRUD, live validation,
   quiz from the pasted answer), GitHub mirror + restore, Mermaid diagrams, installable PWA, PostgreSQL everywhere, CI,
   Render/Vercel/Neon deployment config
-- [ ] Phase 3 – Personal Notes
+- [x] **Notes**: AI notes on any topic via a notes prompt, rendered like lessons, nested folders, tags, pins, favourites, search, linked to lessons, GitHub mirror
 - [ ] Phase 4 – GitHub Integration
 - [x] **Revision, Today and Interview training**: SM-2 spaced repetition (cards from quizzes, mistakes, lessons and interview practice), mistake journal, cheat sheets, a daily 4-step training session with an honest streak, interview bank from lesson Q&As, explain-out-loud practice with recording and key-point scoring, timed mock interviews with report cards, readiness per area
 - [ ] Phase 5 – Advanced content (Spring, backend, LLD/HLD lessons — written via the master prompt)

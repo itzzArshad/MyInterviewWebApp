@@ -79,10 +79,10 @@ export const NAV: NavItem[] = [
     label: "Notes",
     href: "/notes",
     icon: NotebookPen,
-    available: false,
+    available: true,
     phase: 3,
     description:
-      "A Notion-like workspace: nested pages, code blocks, tables — paste from ChatGPT and it stays formatted.",
+      "Notes on any topic from ChatGPT or Claude — rendered like lessons, organised in folders with tags.",
   },
   {
     key: "github",

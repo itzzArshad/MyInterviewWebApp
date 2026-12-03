@@ -125,6 +125,18 @@ body {
 }
 .md blockquote > :first-child { margin-top: 0; }
 
+/* Callouts: > **Note:** / **Tip:** / **Warning:** / **Important:** (and > [!NOTE] alerts) */
+.md blockquote.callout { border-left-width: 4px; }
+.md blockquote.callout-note { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--bg)); }
+.md blockquote.callout-tip { border-color: var(--success); background: color-mix(in srgb, var(--success) 10%, var(--bg)); }
+.md blockquote.callout-warning { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 11%, var(--bg)); }
+.md blockquote.callout-important { border-color: #9065b0; background: color-mix(in srgb, #9065b0 11%, var(--bg)); }
+.md .callout-label { font-weight: 650; }
+.md .callout-note .callout-label { color: var(--accent); }
+.md .callout-tip .callout-label { color: var(--success); }
+.md .callout-warning .callout-label { color: var(--warning); }
+.md .callout-important .callout-label { color: #9065b0; }
+
 .md :not(pre) > code {
   font-family: var(--font-mono);
   font-size: 0.85em;

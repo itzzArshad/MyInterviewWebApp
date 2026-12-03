@@ -419,3 +419,64 @@ export interface TodayView {
   explainKey: string | null;
   explainQuestion: string | null;
 }
+
+// ---------------------------------------------------------------- notes
+export interface NoteFolder {
+  id: number;
+  parentId: number | null;
+  name: string;
+  noteCount: number;
+}
+
+export interface NoteTree {
+  folders: NoteFolder[];
+  tags: { tag: string; count: number }[];
+  total: number;
+  pinned: number;
+  favorites: number;
+  unfiled: number;
+}
+
+export interface NoteSummary {
+  id: number;
+  title: string;
+  summary: string | null;
+  tags: string[];
+  folderId: number | null;
+  folderPath: string;
+  pinned: boolean;
+  favorite: boolean;
+  updatedAt: string;
+  conceptSlug: string | null;
+  conceptTitle: string | null;
+}
+
+export interface NoteDetail {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string | null;
+  tags: string[];
+  folderId: number | null;
+  folderPath: { id: number; name: string }[];
+  pinned: boolean;
+  favorite: boolean;
+  createdAt: string;
+  updatedAt: string;
+  conceptSlug: string | null;
+  conceptTitle: string | null;
+  bodyMd: string;
+  sourceMd: string;
+  sync: SyncView;
+}
+
+export interface NotePreview {
+  valid: boolean;
+  title: string | null;
+  summary: string | null;
+  tags: string[];
+  sections: number;
+  body: string;
+  errors: string[];
+  warnings: string[];
+}

@@ -1,6 +1,7 @@
 import { MarkdownAsync, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
+import { rehypeCallouts } from "@/lib/rehype-callouts";
 import rehypeShikiFromHighlighter from "@shikijs/rehype/core";
 import { getHighlighter, languageLabel, SHIKI_THEMES } from "@/lib/highlight";
 import { CodeBlock } from "./CodeBlock";
@@ -32,6 +33,7 @@ export async function Markdown({ source }: { source: string }) {
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[
           rehypeSlug,
+          rehypeCallouts,
           [
             rehypeShikiFromHighlighter,
             highlighter,

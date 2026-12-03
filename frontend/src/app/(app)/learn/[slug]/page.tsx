@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, Clock, PenLine, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, NotebookPen, PenLine, Pencil, Plus } from "lucide-react";
 import { CopyPromptButton } from "@/components/lesson/CopyPromptButton";
 import { SyncBadge } from "@/components/lesson/SyncBadge";
 import { serverApi } from "@/lib/server-api";
-import type { ConceptDetail, QuestionView } from "@/lib/types";
+import type { ConceptDetail, NoteSummary, QuestionView } from "@/lib/types";
 import { extractToc } from "@/lib/toc";
 import { highlightCode } from "@/lib/highlight";
 import { Markdown } from "@/components/markdown/Markdown";
@@ -23,7 +23,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function LessonPage({ params }: Params) {
   const { slug } = await params;
-  const c = await serverApi<ConceptDetail>(`/learn/concepts/${slug}`);
+  const [c, myNotes] = await Promise.all([
+    serverApi<ConceptDetail>(`/learn/concepts/${slug}`),
+    serverApi<NoteSummary[]>(`/notes?concept=${encodeURIComponent(slug)}`),
+  ]);
 
   // Pre-highlight quiz code snippets on the server (answers are not part of this payload).
   const questions = c.published && c.questionCount > 0 ? await serverApi<QuestionView[]>(`/quiz/concepts/${slug}/questions`) : [];
@@ -116,6 +119,30 @@ export default async function LessonPage({ params }: Params) {
             </div>
           </div>
         )}
+
+        {/* Personal notes on this topic */}
+        <section className="mt-12 rounded-xl border border-border p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-semibold"><NotebookPen className="size-4 text-fg-muted" /> Your notes on this topic</h2>
+            <Link href={`/notes/new?concept=${c.slug}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-sm hover:bg-bg-hover">
+              <Plus className="size-4" /> Add a note
+            </Link>
+          </div>
+          {myNotes.length === 0 ? (
+            <p className="mt-2 text-sm text-fg-faint">Generate extra notes with the notes prompt — deep dives, comparisons, cheat sheets — and they appear here.</p>
+          ) : (
+            <ul className="mt-3 space-y-1">
+              {myNotes.map((n) => (
+                <li key={n.id}>
+                  <Link href={`/notes/${n.id}`} className="block rounded-md px-2 py-1.5 text-sm hover:bg-bg-subtle">
+                    <span className="font-medium">{n.title}</span>
+                    {n.summary && <span className="block truncate text-xs text-fg-faint">{n.summary}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         {/* Prev / next */}
         <nav aria-label="Lesson navigation" className="mt-14 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">

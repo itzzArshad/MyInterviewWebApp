@@ -2,6 +2,7 @@
 
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { rehypeCallouts } from "@/lib/rehype-callouts";
 import { CodeBlock } from "./CodeBlock";
 
 const components: Components = {
@@ -28,7 +29,7 @@ export function InlineMarkdown({
 }) {
   return (
     <div className={`md ${compact ? "md-compact" : ""} ${className}`}>
-      <Markdown remarkPlugins={[remarkGfm]} components={components}>
+      <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeCallouts]} components={components}>
         {children}
       </Markdown>
     </div>

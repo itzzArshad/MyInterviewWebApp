@@ -182,6 +182,7 @@ public class LessonService {
         List<String> messages = new ArrayList<>();
         for (Map.Entry<String, String> f : github.listFiles(".md").entrySet()) {
             String path = f.getKey();
+            if (path.startsWith("notes/")) continue; // personal notes are restored by NoteService
             String slug = path.substring(path.lastIndexOf('/') + 1).replaceFirst("\\.md$", "");
             Optional<Concept> concept = concepts.findBySlug(slug).filter(c -> c.getStatus() != Concept.Status.ARCHIVED);
             if (concept.isEmpty()) {

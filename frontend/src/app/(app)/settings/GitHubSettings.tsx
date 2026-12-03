@@ -36,7 +36,7 @@ export function GitHubSettings({ status }: { status: GitHubStatus }) {
       {status.enabled ? (
         <>
           <p className="mt-1 text-sm text-fg-muted">
-            Every lesson you save is committed to{" "}
+            Every lesson and note you save is committed to{" "}
             <a href={status.url ?? "#"} target="_blank" rel="noopener noreferrer" className="text-accent underline">
               {status.repo}
             </a>{" "}
@@ -48,7 +48,7 @@ export function GitHubSettings({ status }: { status: GitHubStatus }) {
               disabled={busy !== null}
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-bg-hover disabled:opacity-60"
             >
-              {busy === "push" ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4" />} Back up all lessons
+              {busy === "push" ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4" />} Back up lessons &amp; notes
             </button>
             <button
               onClick={() => run("pull")}

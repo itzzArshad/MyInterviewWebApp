@@ -88,7 +88,7 @@ public class DashboardService {
                 new ModuleStatus("learn", "Learning Academy", true, 2),
                 new ModuleStatus("revision", "Revision", true, 5),
                 new ModuleStatus("interview", "Interview Mode", true, 5),
-                new ModuleStatus("notes", "Notes", false, 3),
+                new ModuleStatus("notes", "Notes", true, 3),
                 new ModuleStatus("github", "GitHub", false, 4));
 
         return new Dashboard(user.getDisplayName(),

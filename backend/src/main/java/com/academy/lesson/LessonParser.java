@@ -370,7 +370,7 @@ public class LessonParser {
     // ---------------------------------------------------------------- helpers
 
     /** Line endings, BOM, and a whole-answer ```markdown wrapper that chat UIs sometimes add. */
-    static String normalise(String raw) {
+    public static String normalise(String raw) {
         String s = raw.replace("\r\n", "\n").replace('\r', '\n');
         if (s.startsWith("﻿")) s = s.substring(1);
         s = s.strip();

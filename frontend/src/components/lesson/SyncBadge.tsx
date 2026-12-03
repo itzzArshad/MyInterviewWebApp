@@ -8,7 +8,7 @@ import { api, ApiError } from "@/lib/api";
 import type { SyncView } from "@/lib/types";
 
 /** Shows whether this lesson is mirrored to GitHub, with a retry for failed syncs. */
-export function SyncBadge({ slug, sync }: { slug: string; sync: SyncView }) {
+export function SyncBadge({ slug, sync, endpoint }: { slug?: string; sync: SyncView; endpoint?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +19,7 @@ export function SyncBadge({ slug, sync }: { slug: string; sync: SyncView }) {
     setBusy(true);
     setError(null);
     try {
-      await api(`/lessons/${slug}/sync`, { method: "POST" });
+      await api(endpoint ?? `/lessons/${slug}/sync`, { method: "POST" });
       router.refresh();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Sync failed");

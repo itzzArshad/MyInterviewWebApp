@@ -4,6 +4,10 @@ import com.academy.lesson.LessonDtos.*;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -11,9 +15,13 @@ import org.springframework.web.bind.annotation.*;
 public class LessonController {
 
     private final LessonService lessons;
+    private final com.academy.notes.NoteService notes;
+    private final com.academy.auth.CurrentUser currentUser;
 
-    public LessonController(LessonService lessons) {
+    public LessonController(LessonService lessons, com.academy.notes.NoteService notes, com.academy.auth.CurrentUser currentUser) {
         this.lessons = lessons;
+        this.notes = notes;
+        this.currentUser = currentUser;
     }
 
     @GetMapping("/lessons/{slug}/source")
@@ -52,13 +60,23 @@ public class LessonController {
         return lessons.githubStatus();
     }
 
+    /** Backs up lessons and notes. */
     @PostMapping("/github/push-all")
-    public BulkResult pushAll() {
-        return lessons.pushAll();
+    public BulkResult pushAll(Authentication auth) {
+        BulkResult l = lessons.pushAll();
+        return merge(l, notes.pushAll(currentUser.require(auth).getId()));
     }
 
+    /** Restores lessons and notes from the content repo. */
     @PostMapping("/github/pull")
-    public BulkResult pull() {
-        return lessons.pullAll();
+    public BulkResult pull(Authentication auth) {
+        BulkResult l = lessons.pullAll();
+        return merge(l, notes.pullAll(currentUser.require(auth).getId()));
+    }
+
+    private static BulkResult merge(BulkResult a, BulkResult b) {
+        List<String> messages = new ArrayList<>(a.messages());
+        messages.addAll(b.messages());
+        return new BulkResult(a.succeeded() + b.succeeded(), a.failed() + b.failed(), messages);
     }
 }
