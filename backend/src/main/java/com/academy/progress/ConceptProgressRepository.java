@@ -11,5 +11,7 @@ public interface ConceptProgressRepository extends JpaRepository<ConceptProgress
 
     Optional<ConceptProgress> findByUserIdAndConceptId(Long userId, Long conceptId);
 
+    boolean existsByUserIdAndLastPartAtGreaterThanEqual(Long userId, java.time.OffsetDateTime since);
+
     boolean existsByUserIdAndCompletedAtGreaterThanEqual(Long userId, java.time.OffsetDateTime since);
 }

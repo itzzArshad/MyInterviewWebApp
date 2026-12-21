@@ -42,4 +42,11 @@ public final class DashboardDtos {
     /** Lets the UI show which modules are live and which arrive in later phases. */
     public record ModuleStatus(String key, String title, boolean available, int phase) {
     }
+
+    public record TopicRef(String slug, String title) {
+    }
+
+    /** ready = published lessons not completed yet; toPrepare = the next curriculum topic without a lesson. */
+    public record StudyQueue(ContinueItem next, int ready, TopicRef toPrepare) {
+    }
 }

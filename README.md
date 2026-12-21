@@ -98,6 +98,7 @@ See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — Vercel (`learn.arshadarif.i
 - [x] **Notes**: AI notes on any topic via a notes prompt, rendered like lessons, nested folders, tags, pins, favourites, search, linked to lessons, GitHub mirror
 - [ ] Phase 4 – GitHub Integration
 - [x] **Revision, Today and Interview training**: SM-2 spaced repetition (cards from quizzes, mistakes, lessons and interview practice), mistake journal, cheat sheets, a daily 4-step training session with an honest streak, interview bank from lesson Q&As, explain-out-loud practice with recording and key-point scoring, timed mock interviews with report cards, readiness per area
+- [x] **Guided sessions**: one Start button (5, 15 or 30 minutes) opens `/train`, lessons are read in 2-3 minute parts (`/learn/<slug>/read`, split in `frontend/src/lib/parts.ts`), one real activity makes the day count, one missed day per week is forgiven, and `/reminder` adds a daily calendar alert
 - [ ] Phase 5 – Advanced content (Spring, backend, LLD/HLD lessons — written via the master prompt)
 - [ ] ~~Phase 6 – AI Assistant~~ (skipped — free only)
 - [ ] Phase 7 – Stability & Deployment

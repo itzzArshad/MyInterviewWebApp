@@ -139,7 +139,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
             <button
               onClick={remove}
               disabled={deleting || saving}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm text-danger hover:bg-danger/10 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm text-danger hover:bg-danger/10 disabled:opacity-60"
             >
               {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />} Delete
             </button>
@@ -147,7 +147,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
           <button
             onClick={save}
             disabled={!canSave}
-            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
           >
             {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save lesson
           </button>
@@ -211,7 +211,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={clsx("rounded-md px-3 py-1.5 text-sm capitalize", tab === t ? "bg-fg text-bg" : "text-fg-muted hover:bg-bg-hover")}
+            className={clsx("rounded-lg px-3 py-1.5 text-sm capitalize", tab === t ? "bg-fg text-bg" : "text-fg-muted hover:bg-bg-hover")}
           >
             {t}
           </button>
@@ -225,11 +225,11 @@ export function LessonEditor({ source }: { source: LessonSource }) {
           spellCheck={false}
           placeholder={"---\ntitle: …\ndifficulty: INTERMEDIATE\n---\n\n## 1. What is this concept?\n…\n\n## 14. Quiz\n\n~~~quiz\nquestions:\n  - key: q1\n…\n~~~"}
           className={clsx(
-            "h-[70dvh] w-full resize-none rounded-xl border border-border bg-bg p-4 font-mono text-[13px] leading-relaxed outline-none focus:border-accent",
+            "h-[70dvh] w-full resize-none card bg-bg p-4 font-mono text-[13px] leading-relaxed outline-none focus:border-accent",
             tab === "preview" && "hidden lg:block",
           )}
         />
-        <div className={clsx("h-[70dvh] overflow-y-auto rounded-xl border border-border p-5", tab === "write" && "hidden lg:block")}>
+        <div className={clsx("h-[70dvh] overflow-y-auto card p-5", tab === "write" && "hidden lg:block")}>
           {preview?.body ? (
             <>
               {preview.summary && <p className="mb-4 text-fg-muted">{preview.summary}</p>}

@@ -30,7 +30,7 @@ export function NoteActions({ note, folders }: { note: NoteDetail; folders: Note
     router.refresh();
   }
 
-  const btn = "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm transition";
+  const btn = "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm transition";
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button onClick={() => (setPinned(!pinned), patch({ pinned: !pinned }))} aria-pressed={pinned}

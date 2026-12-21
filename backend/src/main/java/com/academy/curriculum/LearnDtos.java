@@ -34,11 +34,11 @@ public final class LearnDtos {
     public record RelatedRef(String slug, String title, boolean published) {
     }
 
-    public record ProgressView(ConceptProgress.Status status, int mastery, boolean bookmarked) {
+    public record ProgressView(ConceptProgress.Status status, int mastery, boolean bookmarked, int partsRead) {
         public static ProgressView of(ConceptProgress p) {
             return p == null
-                    ? new ProgressView(ConceptProgress.Status.NOT_STARTED, 0, false)
-                    : new ProgressView(p.getStatus(), p.getMastery(), p.isBookmarked());
+                    ? new ProgressView(ConceptProgress.Status.NOT_STARTED, 0, false, 0)
+                    : new ProgressView(p.getStatus(), p.getMastery(), p.isBookmarked(), p.getPartsRead());
         }
     }
 
@@ -52,6 +52,6 @@ public final class LearnDtos {
     public record LastQuiz(int score, int total, OffsetDateTime finishedAt) {
     }
 
-    public record ProgressUpdate(Boolean completed, Boolean bookmarked) {
+    public record ProgressUpdate(Boolean completed, Boolean bookmarked, Integer partsRead) {
     }
 }

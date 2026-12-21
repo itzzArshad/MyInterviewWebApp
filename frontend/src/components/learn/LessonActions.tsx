@@ -39,7 +39,7 @@ export function LessonActions({ slug, initial }: { slug: string; initial: Progre
         onClick={() => update({ completed: !completed }, "complete")}
         disabled={busy !== null}
         className={clsx(
-          "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition disabled:opacity-60",
+          "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-60",
           completed
             ? "border-success/40 bg-success/10 text-success"
             : "border-border text-fg-muted hover:bg-bg-hover hover:text-fg",
@@ -60,7 +60,7 @@ export function LessonActions({ slug, initial }: { slug: string; initial: Progre
         disabled={busy !== null}
         aria-pressed={progress.bookmarked}
         className={clsx(
-          "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition disabled:opacity-60",
+          "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-60",
           progress.bookmarked
             ? "border-warning/40 bg-warning/10 text-warning"
             : "border-border text-fg-muted hover:bg-bg-hover hover:text-fg",

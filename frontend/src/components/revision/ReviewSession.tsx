@@ -19,7 +19,7 @@ const GRADES = [
 const TYPE_LABEL = { QUIZ: "Recall", EXPLAIN: "Explain out loud", INTERVIEW: "Interview question" } as const;
 
 /** Anki-style review: front → think/say the answer → reveal → rate honestly (1–4). Keyboard: Space, 1–4. */
-export function ReviewSession() {
+export function ReviewSession({ limit = 20, onDone }: { limit?: number; onDone?: () => void } = {}) {
   const [cards, setCards] = useState<ReviewCardView[] | null>(null);
   const [stats, setStats] = useState<RevisionStats | null>(null);
   const [i, setI] = useState(0);
@@ -32,7 +32,7 @@ export function ReviewSession() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const q = await api<ReviewQueue>("/revision/queue?limit=20");
+      const q = await api<ReviewQueue>(`/revision/queue?limit=${limit}`);
       setCards(q.cards);
       setStats(q.stats);
       setI(0);
@@ -41,7 +41,7 @@ export function ReviewSession() {
     } catch (e) {
       setError((e as Error).message);
     }
-  }, []);
+  }, [limit]);
 
   useEffect(() => {
     load();
@@ -86,8 +86,18 @@ export function ReviewSession() {
   if (error) return <p className="text-sm text-danger">{error}</p>;
   if (!cards || !stats) return <div className="flex justify-center py-16 text-fg-faint"><Loader2 className="size-5 animate-spin" /></div>;
 
+  if (!card && onDone) {
+    return (
+      <div className="card p-8 text-center">
+        <CheckCircle2 className="mx-auto size-10 text-success" />
+        <p className="mt-3 text-lg font-semibold">{doneNow > 0 ? `${doneNow} card${doneNow === 1 ? "" : "s"} recalled` : "Nothing is due right now"}</p>
+        <button onClick={onDone} className="btn-primary mt-5">Continue</button>
+      </div>
+    );
+  }
+
   const goalPct = Math.min(100, (stats.reviewedToday / stats.dailyGoal) * 100);
-  const header = (
+  const header = onDone ? null : (
     <div className="mb-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <span className="text-fg-muted">
@@ -105,7 +115,7 @@ export function ReviewSession() {
     return (
       <>
         {header}
-        <div className="rounded-xl border border-border p-8 text-center">
+        <div className="card p-8 text-center">
           {stats.totalCards === 0 ? (
             <>
               <p className="font-medium">No cards yet</p>
@@ -116,7 +126,7 @@ export function ReviewSession() {
             <>
               <CheckCircle2 className="mx-auto size-8 text-success" />
               <p className="mt-2 font-medium">{doneNow} reviewed — {stats.dueNow} more due</p>
-              <button onClick={load} className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white">Continue</button>
+              <button onClick={load} className="mt-4 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white">Continue</button>
             </>
           ) : (
             <>
@@ -135,7 +145,7 @@ export function ReviewSession() {
   return (
     <>
       {header}
-      <div className="rounded-xl border border-border p-5 md:p-6">
+      <div className="card p-5 md:p-6">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-fg-faint">
           <span className="rounded bg-bg-hover px-1.5 py-0.5 font-medium text-fg-muted">{TYPE_LABEL[card.type]}</span>
           <Link href={`/learn/${card.conceptSlug}`} className="hover:text-fg">{card.conceptTitle}</Link>
@@ -170,7 +180,7 @@ export function ReviewSession() {
         )}
 
         {!revealed ? (
-          <button onClick={() => setRevealed(true)} className="mt-5 inline-flex items-center gap-2 rounded-md bg-fg px-4 py-2 text-sm font-medium text-bg">
+          <button onClick={() => setRevealed(true)} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg">
             <Eye className="size-4" /> Show answer <kbd className="hidden text-[10px] opacity-60 md:inline">Space</kbd>
           </button>
         ) : (

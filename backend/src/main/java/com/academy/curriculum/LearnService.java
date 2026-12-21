@@ -133,6 +133,15 @@ public class LearnService {
     public ProgressView update(Long userId, String slug, ProgressUpdate req) {
         ConceptProgress p = progressFor(userId, requirePublished(slug).getId());
         if (req.bookmarked() != null) p.setBookmarked(req.bookmarked());
+        if (req.partsRead() != null) {
+            if (req.partsRead() < 1 || req.partsRead() > 200) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.BAD_REQUEST, "partsRead must be between 1 and 200.");
+            }
+            p.readUpTo(req.partsRead());
+            progress.saveAndFlush(p); // the daily session looks this up when the event below fires
+            events.publishEvent(new com.academy.common.ProgressEvent(userId));
+        }
         if (req.completed() != null) {
             boolean wasCompleted = p.getStatus() == ConceptProgress.Status.COMPLETED;
             if (!wasCompleted && req.completed()) p.markViewed();

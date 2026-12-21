@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Revision, the daily Today session, explain practice, mock interviews and readiness — end to end. */
@@ -152,15 +153,51 @@ class TrainingFlowTest {
         JsonNode fin = post("/api/quiz/attempts/" + drill + "/finish", null);
         assertThat(fin.get("mastery").asInt()).isZero(); // drills never change mastery
 
+        // One real activity is enough for the day to count; the full session needs all four steps.
+        JsonNode small = get("/api/today");
+        assertThat(small.get("completed").asBoolean()).isTrue();
+        assertThat(small.get("fullSession").asBoolean()).isFalse();
+        assertThat(small.get("streak").asInt()).isEqualTo(1);
+        assertThat(small.get("week")).hasSize(7);
+        assertThat(small.get("week").get(6).get("completed").asBoolean()).isTrue();
+
         // Explain: one interview question
         post("/api/interview/practice", java.util.Map.of("key", t.get("explainKey").asText(), "durationSec", 90, "covered", List.of(0, 1)));
 
-        // Revise: nothing due → done. Session complete → streak 1.
+        // Learn: one short part of the lesson; the place is remembered and never goes backwards.
+        String lesson = t.get("learn").get("slug").asText();
+        for (int part : new int[]{2, 1}) {
+            JsonNode p = json.readTree(mvc.perform(put("/api/learn/concepts/" + lesson + "/progress").cookie(auth)
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"partsRead\":" + part + "}"))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+            assertThat(p.get("partsRead").asInt()).isEqualTo(2);
+        }
+        assertThat(get("/api/today").get("fullSession").asBoolean()).isTrue();
+
+        // Revise: nothing due → done. Still one day → streak 1.
         JsonNode after = get("/api/today");
         assertThat(after.get("steps").findValuesAsText("key")).containsExactly("revise", "learn", "think", "explain");
         assertThat(after.get("completed").asBoolean()).isTrue();
         assertThat(after.get("streak").asInt()).isEqualTo(1);
         assertThat(get("/api/dashboard").get("stats").get("streakDays").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void openingTheAppDoesNotCountAndADrillDoesNotMoveYourLesson() throws Exception {
+        mvc.perform(MockMvcRequestBuildersPost.of("/api/learn/concepts/hashmap-internals/view").cookie(auth)).andExpect(status().isOk());
+        JsonNode t = get("/api/today");
+        assertThat(t.get("completed").asBoolean()).isFalse(); // nothing due, nothing done
+        assertThat(t.get("learn").get("slug").asText()).isEqualTo("hashmap-internals");
+        assertThat(t.get("readyLessons").asInt()).isPositive();
+        assertThat(t.get("toPrepare").get("slug").asText()).isNotBlank();
+
+        QuizQuestion other = questions.findAll().stream().filter(q -> q.getOptionsJson() != null
+                && q.getType() == QuizQuestion.Type.FIND_BUG).findFirst().orElseThrow();
+        String slug = concepts.findById(other.getConceptId()).orElseThrow().getSlug();
+        long a = post("/api/quiz/attempts", java.util.Map.of("conceptSlug", slug, "questionIds", List.of(other.getId()), "mode", "DRILL"))
+                .get("attemptId").asLong();
+        post("/api/quiz/attempts/" + a + "/finish", null);
+        assertThat(get("/api/today").get("learn").get("slug").asText()).isEqualTo("hashmap-internals");
     }
 
     @Test

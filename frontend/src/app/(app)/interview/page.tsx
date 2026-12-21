@@ -20,12 +20,12 @@ export default async function InterviewPage() {
 
       {/* Actions */}
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <Link href="/interview/explain" className="group rounded-xl border border-border p-5 transition hover:bg-bg-subtle">
+        <Link href="/interview/explain" className="group card p-5 transition hover:bg-bg-subtle">
           <Mic className="size-5 text-accent" />
           <p className="mt-3 font-semibold">Explain practice</p>
           <p className="mt-1 text-sm text-fg-muted">One question at a time: answer out loud, compare with the model answer, score the key points you covered.</p>
         </Link>
-        <div className="rounded-xl border border-border p-5">
+        <div className="card p-5">
           <Target className="size-5 text-accent" />
           <p className="mt-3 font-semibold">Mock interview</p>
           <p className="mt-1 text-sm text-fg-muted">~6 timed questions across Java, Spring, backend, a debugging scenario and design — then a report card.</p>
@@ -63,7 +63,7 @@ export default async function InterviewPage() {
       {hub.recentMocks.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 text-sm font-semibold text-fg-muted">Recent mock interviews</h2>
-          <ul className="divide-y divide-border/60 rounded-lg border border-border">
+          <ul className="card divide-y divide-border overflow-hidden">
             {hub.recentMocks.map((m) => (
               <li key={m.id}>
                 <Link href={`/interview/mock/${m.id}`} className="flex items-center justify-between px-3 py-2.5 text-sm hover:bg-bg-subtle">
@@ -85,7 +85,7 @@ export default async function InterviewPage() {
           {[...bySubject.entries()].map(([subject, items]) => (
             <div key={subject}>
               <h3 className="mb-1.5 text-xs font-semibold tracking-wide text-fg-faint uppercase">{subject}</h3>
-              <ul className="divide-y divide-border/60 rounded-lg border border-border">
+              <ul className="card divide-y divide-border overflow-hidden">
                 {items.map((b) => (
                   <li key={b.key}>
                     <Link href={`/interview/explain?key=${b.key}`} className="flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-bg-subtle">

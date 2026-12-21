@@ -38,7 +38,7 @@ export function CopyPromptButton({ slug, className, label = "Copy prompt" }: { s
           onClick={copy}
           disabled={!prompt}
           className={clsx(
-            "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition disabled:opacity-60",
+            "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-60",
             state === "copied" ? "border-success/40 bg-success/10 text-success" : "border-border hover:bg-bg-hover",
           )}
         >

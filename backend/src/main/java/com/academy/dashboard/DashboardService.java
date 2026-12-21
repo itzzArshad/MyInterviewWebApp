@@ -97,12 +97,25 @@ public class DashboardService {
                 continueItem(published), subjects, weak, bookmarks, days, modules);
     }
 
-    /** Next lesson to study: the most recently viewed unfinished one, else the first published one not completed. */
+    /** What the daily session needs: the lesson to continue (most recently viewed unfinished one, else the first), how many are left to study, and the next topic to add. */
     @Transactional(readOnly = true)
-    public ContinueItem continueLearning(Long userId) {
+    public StudyQueue studyQueue(Long userId) {
         List<Located> published = new ArrayList<>();
-        collect(userId, published, new ArrayList<>());
-        return continueItem(published);
+        ConceptNode toPrepare = null;
+        for (PathNode p : learn.tree(userId)) {
+            for (SubjectNode s : p.subjects()) {
+                for (ChapterNode c : s.chapters()) {
+                    for (ConceptNode n : c.concepts()) {
+                        if (n.published()) published.add(new Located(n, s, c));
+                        else if (toPrepare == null) toPrepare = n;
+                    }
+                }
+            }
+        }
+        int ready = (int) published.stream()
+                .filter(l -> l.concept().progress() != ConceptProgress.Status.COMPLETED).count();
+        return new StudyQueue(continueItem(published), ready,
+                toPrepare == null ? null : new TopicRef(toPrepare.slug(), toPrepare.title()));
     }
 
     private void collect(Long userId, List<Located> published, List<SubjectProgress> subjects) {

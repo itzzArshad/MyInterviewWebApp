@@ -40,7 +40,7 @@ export function FolderPicker({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 px-4 pt-[12vh]" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm overflow-hidden rounded-xl border border-border bg-bg-elevated shadow-2xl">
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm overflow-hidden card bg-bg-elevated shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <p className="text-sm font-semibold">{title}</p>
           <button onClick={onClose} aria-label="Close" className="text-fg-faint hover:text-fg">
@@ -52,7 +52,7 @@ export function FolderPicker({
             <button
               disabled={busy}
               onClick={() => pick(null)}
-              className={clsx("flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-bg-hover", current == null && "font-medium text-accent")}
+              className={clsx("flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-bg-hover", current == null && "font-medium text-accent")}
             >
               <FolderRoot className="size-4" /> Top level
             </button>
@@ -63,7 +63,7 @@ export function FolderPicker({
                 disabled={busy}
                 onClick={() => pick(f.id)}
                 style={{ paddingLeft: `${0.75 + f.depth * 1}rem` }}
-                className={clsx("flex w-full items-center gap-2 rounded-md py-2 pr-3 text-left text-sm hover:bg-bg-hover", current === f.id && "font-medium text-accent")}
+                className={clsx("flex w-full items-center gap-2 rounded-lg py-2 pr-3 text-left text-sm hover:bg-bg-hover", current === f.id && "font-medium text-accent")}
               >
                 <Folder className="size-4 shrink-0 text-fg-faint" /> <span className="truncate">{f.name}</span>
               </button>

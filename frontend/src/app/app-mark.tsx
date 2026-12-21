@@ -8,7 +8,7 @@ export function AppMark({ size, rounded = true }: { size: number; rounded?: bool
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#191919",
+        background: "#1f2f6b",
         borderRadius: rounded && size <= 64 ? size * 0.22 : 0,
         color: "#ffffff",
         fontSize: size * 0.4,
@@ -18,7 +18,7 @@ export function AppMark({ size, rounded = true }: { size: number; rounded?: bool
       }}
     >
       <span style={{ display: "flex" }}>
-        B<span style={{ color: "#529cca" }}>A</span>
+        B<span style={{ color: "#ffd152" }}>A</span>
       </span>
     </div>
   );

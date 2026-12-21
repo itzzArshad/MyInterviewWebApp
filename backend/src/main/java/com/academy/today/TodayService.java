@@ -5,6 +5,8 @@ import com.academy.common.ProgressEvent;
 import com.academy.curriculum.CurriculumIndex;
 import com.academy.curriculum.CurriculumIndex.Topic;
 import com.academy.dashboard.DashboardDtos.ContinueItem;
+import com.academy.dashboard.DashboardDtos.StudyQueue;
+import com.academy.dashboard.DashboardDtos.TopicRef;
 import com.academy.dashboard.DashboardService;
 import com.academy.interview.InterviewAnswerRepository;
 import com.academy.interview.InterviewService;
@@ -30,12 +32,13 @@ import java.util.stream.Collectors;
  * The daily training session — the habit the whole app is built around:
  * <ol>
  *   <li><b>Revise</b> — clear today's due cards (or 20 of them)</li>
- *   <li><b>Learn</b> — finish a lesson or a lesson quiz</li>
+ *   <li><b>Learn</b> — read a part of a lesson, or take its quiz</li>
  *   <li><b>Think</b> — one debugging / predict-the-output drill</li>
  *   <li><b>Explain</b> — explain one interview question out loud</li>
  * </ol>
- * The day counts toward the streak when Revise + Explain + (Learn or Think) are done. Every step is derived
- * from what you actually did, so the streak cannot be earned by just opening the app.
+ * The day counts toward the streak after <em>one</em> real activity, because a habit survives on small days;
+ * doing all four is the full session. Every step is derived from what you actually did, so the streak cannot be
+ * earned by just opening the app.
  */
 @Service
 public class TodayService {
@@ -49,16 +52,32 @@ public class TodayService {
     public record Drill(Long questionId, String conceptSlug, String conceptTitle, String type) {
     }
 
-    public record TodayView(LocalDate date, boolean completed, int streak, List<Step> steps,
+    /**
+     * @param completed    the day counts toward the streak
+     * @param fullSession  all four steps are done
+     * @param week         the last seven days, oldest first
+     * @param readyLessons published lessons still to study
+     * @param toPrepare    next topic without a lesson
+     */
+    public record TodayView(LocalDate date, boolean completed, boolean fullSession, int streak, boolean restDayLeft,
+                            List<ActivityService.Day> week, List<Step> steps,
                             RevisionDtos.Stats revision, ContinueItem learn, Drill drill,
-                            String explainKey, String explainQuestion) {
+                            String explainKey, String explainQuestion, int readyLessons, TopicRef toPrepare) {
     }
 
-    record Status(boolean revise, boolean learn, boolean think, boolean explain) {
+    /** @param reviewed cards were actually recalled today — an empty queue ticks "revise" but does not earn the day */
+    record Status(boolean revise, boolean reviewed, boolean learn, boolean think, boolean explain) {
         boolean completed() {
-            return revise && explain && (learn || think);
+            return reviewed || learn || think || explain;
+        }
+
+        boolean full() {
+            return revise && learn && think && explain;
         }
     }
+
+    /** Recalling this many cards is enough for the day to count. */
+    private static final int MIN_CARDS = 5;
 
     private final ReviewService reviews;
     private final InterviewService interview;
@@ -95,7 +114,8 @@ public class TodayService {
         Status s = status(userId, stats);
         if (s.completed()) activity.setSessionCompleted(userId, true);
 
-        ContinueItem next = dashboard.continueLearning(userId);
+        StudyQueue queue = dashboard.studyQueue(userId);
+        ContinueItem next = queue.next();
         Drill drill = drill(userId);
         String explainKey = interview.nextExplainKey(userId);
         String explainQuestion = explainKey == null ? null : interview.question(explainKey).question();
@@ -104,17 +124,26 @@ public class TodayService {
                 new Step("revise", "Revise", "Recall what is due before you forget it.", s.revise(),
                         stats.dueNow() == 0 ? (stats.reviewedToday() > 0 ? stats.reviewedToday() + " reviewed — all caught up" : "Nothing due today")
                                 : stats.dueNow() + " due · " + stats.reviewedToday() + " reviewed"),
-                new Step("learn", "Learn", "Study the next lesson and take its quiz.", s.learn(),
+                new Step("learn", "Learn", "Read one short part of your lesson.", s.learn(),
                         next == null ? "Every published lesson is complete — add a new one" : next.title()),
                 new Step("think", "Think", "One drill: find the bug, predict the output, or reason through a scenario.", s.think(),
                         drill == null ? "No drill questions yet" : drill.conceptTitle()),
                 new Step("explain", "Explain", "Answer one interview question out loud, then score yourself.", s.explain(),
                         explainQuestion == null ? "The interview bank is empty" : stripMd(explainQuestion)));
-        return new TodayView(time.today(), s.completed(), activity.sessionStreak(userId), steps, stats, next, drill,
-                explainKey, explainQuestion);
+        ActivityService.Streak streak = activity.streak(userId);
+        return new TodayView(time.today(), s.completed(), s.full(), streak.days(), streak.restDayLeft(), week(userId),
+                steps, stats, next, drill, explainKey, explainQuestion, queue.ready(), queue.toPrepare());
     }
 
-    /** Re-evaluates the day after any progress; a finished session is recorded for the streak. */
+    private List<ActivityService.Day> week(Long userId) {
+        LocalDate from = time.today().minusDays(6);
+        Set<LocalDate> trained = activity.daysSince(userId, from).stream()
+                .filter(ActivityService.Day::completed).map(ActivityService.Day::date).collect(Collectors.toSet());
+        return from.datesUntil(time.today().plusDays(1))
+                .map(d -> new ActivityService.Day(d, trained.contains(d))).toList();
+    }
+
+    /** Re-evaluates the day after any progress, so it counts the moment you did something. */
     @EventListener
     public void onProgress(ProgressEvent e) {
         if (status(e.userId(), reviews.stats(e.userId())).completed()) activity.setSessionCompleted(e.userId(), true);
@@ -123,11 +152,13 @@ public class TodayService {
     Status status(Long userId, RevisionDtos.Stats stats) {
         OffsetDateTime start = time.startOf(time.today());
         boolean revise = stats.dueNow() == 0 || stats.reviewedToday() >= stats.dailyGoal();
-        boolean learn = attempts.existsByUserIdAndModeInAndFinishedAtGreaterThanEqual(userId, List.of("LESSON", "RETRY"), start)
+        boolean reviewed = stats.reviewedToday() >= MIN_CARDS || (stats.reviewedToday() > 0 && stats.dueNow() == 0);
+        boolean learn = progress.existsByUserIdAndLastPartAtGreaterThanEqual(userId, start)
+                || attempts.existsByUserIdAndModeInAndFinishedAtGreaterThanEqual(userId, List.of("LESSON", "RETRY"), start)
                 || progress.existsByUserIdAndCompletedAtGreaterThanEqual(userId, start);
         boolean think = attempts.existsByUserIdAndModeAndFinishedAtGreaterThanEqual(userId, "DRILL", start);
         boolean explain = interviewAnswers.existsByUserIdAndCreatedAtGreaterThanEqual(userId, start);
-        return new Status(revise, learn, think, explain);
+        return new Status(revise, reviewed, learn, think, explain);
     }
 
     /** Today's drill: stable for the whole day, preferring topics you have already studied. */

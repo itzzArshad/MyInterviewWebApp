@@ -28,7 +28,7 @@ export function StartMockButton({ disabled }: { disabled?: boolean }) {
       <button
         onClick={start}
         disabled={disabled || busy}
-        className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
       >
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />} Start mock interview
       </button>

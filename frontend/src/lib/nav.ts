@@ -33,7 +33,7 @@ export const NAV: NavItem[] = [
   },
   {
     key: "dashboard",
-    label: "Dashboard",
+    label: "Progress",
     href: "/dashboard",
     icon: LayoutDashboard,
     available: true,

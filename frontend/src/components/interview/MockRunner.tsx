@@ -52,7 +52,7 @@ export function MockRunner({ id }: { id: number }) {
         <h1 className="text-xl font-bold tracking-tight">Mock interview</h1>
         <div className="flex items-center gap-3 text-sm text-fg-muted">
           Question {index + 1} / {mock.questions.length}
-          <button onClick={finish} disabled={finishing} className="rounded-md border border-border px-2.5 py-1 text-xs hover:bg-bg-hover">
+          <button onClick={finish} disabled={finishing} className="rounded-lg border border-border px-2.5 py-1 text-xs hover:bg-bg-hover">
             End interview
           </button>
         </div>
@@ -77,7 +77,7 @@ function Report({ report }: { report: MockReport }) {
         <Link href="/interview" className="hover:text-fg">Interview</Link> / Report
       </p>
       <h1 className="mt-2 text-2xl font-bold tracking-tight">Mock interview report</h1>
-      <div className="mt-6 flex items-center gap-5 rounded-xl border border-border p-5">
+      <div className="mt-6 flex items-center gap-5 card p-5">
         <div className={clsx("text-4xl font-bold tabular-nums", score >= 80 ? "text-success" : score >= 60 ? "text-warning" : "text-danger")}>{score}%</div>
         <div className="text-sm text-fg-muted">
           Average share of key points covered (auto-graded questions count 0 or 100).
@@ -105,7 +105,7 @@ function Report({ report }: { report: MockReport }) {
 
       <section className="mt-8">
         <h2 className="mb-3 text-sm font-semibold text-fg-muted">Questions</h2>
-        <ul className="divide-y divide-border/60 rounded-lg border border-border">
+        <ul className="card divide-y divide-border overflow-hidden">
           {report.items.map((it) => (
             <li key={it.key}>
               <Link href={`/interview/explain?key=${it.key}`} className="flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-bg-subtle">

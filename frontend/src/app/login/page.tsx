@@ -2,7 +2,7 @@
 
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -45,7 +45,7 @@ function LoginForm() {
           required
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="w-full rounded-md border border-border bg-bg px-3 py-2.5 text-base outline-none transition focus:border-accent sm:text-sm"
+          className="w-full rounded-lg border border-border bg-bg px-3 py-2.5 text-base outline-none transition focus:border-accent sm:text-sm"
         />
       </label>
       <label className="block">
@@ -56,18 +56,18 @@ function LoginForm() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-md border border-border bg-bg px-3 py-2.5 text-base outline-none transition focus:border-accent sm:text-sm"
+          className="w-full rounded-lg border border-border bg-bg px-3 py-2.5 text-base outline-none transition focus:border-accent sm:text-sm"
         />
       </label>
       {error && (
-        <p role="alert" className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={loading}
-        className="flex w-full items-center justify-center gap-2 rounded-md bg-accent px-3 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent-strong px-3 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
       >
         {loading && <Loader2 className="size-4 animate-spin" />}
         Continue
@@ -78,19 +78,17 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-bg-subtle px-4">
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-bg px-4">
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-fg text-bg">
-            <Lock className="size-5" />
-          </div>
+          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-[#1f2f6b] text-xl font-bold text-white">B<span className="text-start">A</span></div>
           <h1 className="text-2xl font-semibold tracking-tight">Backend Academy</h1>
-          <p className="mt-1 text-sm text-fg-muted">Your private learning workspace</p>
+          <p className="mt-1 text-sm text-fg-muted">Five minutes a day is enough to start.</p>
         </div>
-        <div className="rounded-xl border border-border bg-bg-elevated p-6 shadow-sm">
+        <div className="card bg-bg-elevated p-6 shadow-sm">
           <Suspense>
             <LoginForm />
           </Suspense>

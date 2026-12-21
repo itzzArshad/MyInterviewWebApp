@@ -83,7 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
-              className="absolute top-2.5 right-2 z-10 flex size-8 items-center justify-center rounded-md text-fg-muted hover:bg-bg-hover"
+              className="absolute top-2.5 right-2 z-10 flex size-8 items-center justify-center rounded-lg text-fg-muted hover:bg-bg-hover"
             >
               <X className="size-4" />
             </button>
@@ -98,11 +98,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-12 items-center gap-1 border-b border-border/60 bg-bg/85 px-2 backdrop-blur md:px-4">
+          <header className="sticky top-0 z-30 flex h-12 items-center gap-1 bg-bg/85 px-2 backdrop-blur md:px-4">
             <button
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
-              className="flex size-9 items-center justify-center rounded-md text-fg-muted hover:bg-bg-hover md:hidden"
+              className="flex size-9 items-center justify-center rounded-lg text-fg-muted hover:bg-bg-hover md:hidden"
             >
               <Menu className="size-5" />
             </button>
@@ -110,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 onClick={() => toggleCollapsed(false)}
                 aria-label="Expand sidebar"
-                className="hidden size-8 items-center justify-center rounded-md text-fg-muted hover:bg-bg-hover md:flex"
+                className="hidden size-8 items-center justify-center rounded-lg text-fg-muted hover:bg-bg-hover md:flex"
               >
                 <ChevronsRight className="size-4" />
               </button>
@@ -120,7 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setPaletteOpen(true)}
               aria-label="Search"
-              className="flex size-9 items-center justify-center rounded-md text-fg-muted hover:bg-bg-hover hover:text-fg"
+              className="flex size-9 items-center justify-center rounded-lg text-fg-muted hover:bg-bg-hover hover:text-fg"
             >
               <Search className="size-[18px]" />
             </button>
@@ -133,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Mobile bottom tab bar */}
         <nav
           aria-label="Quick"
-          className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 backdrop-blur md:hidden"
+          className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg-elevated/95 backdrop-blur md:hidden"
         >
           <ul className="grid grid-cols-4">
             {NAV.filter((n) => MOBILE_TABS.includes(n.key)).map((n) => {
@@ -144,8 +144,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href={n.href}
                     className={clsx(
-                      "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]",
-                      active ? "text-fg" : "text-fg-faint",
+                      "flex h-15 flex-col items-center justify-center gap-1 text-xs",
+                      active ? "font-semibold text-accent" : "text-fg-muted",
                     )}
                   >
                     <Icon className="size-5" />

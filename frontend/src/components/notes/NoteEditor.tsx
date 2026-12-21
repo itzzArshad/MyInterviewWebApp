@@ -164,21 +164,21 @@ export function NoteEditor({
           <h1 className="mt-1 text-2xl font-bold tracking-tight">{note ? "Edit note" : "New note"}</h1>
         </div>
         <button onClick={save} disabled={!canSave}
-          className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40">
+          className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40">
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save note
         </button>
       </div>
 
       {/* Step 1: prompt */}
-      <section className="mt-5 rounded-xl border border-border p-4">
+      <section className="mt-5 card p-4">
         <p className="text-sm font-medium">1. Get the notes from ChatGPT or Claude</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Topic, e.g. Kafka consumer groups"
-            className="rounded-md border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent sm:text-sm" />
+            className="rounded-lg border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent sm:text-sm" />
           <input value={focus} onChange={(e) => setFocus(e.target.value)} placeholder="Optional focus, e.g. rebalancing, interview Qs"
-            className="rounded-md border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent sm:text-sm" />
+            className="rounded-lg border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent sm:text-sm" />
           <button onClick={copyPrompt} disabled={!template || !topic.trim()}
-            className={clsx("inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm disabled:opacity-50",
+            className={clsx("inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm disabled:opacity-50",
               copied ? "border-success/40 bg-success/10 text-success" : "border-border hover:bg-bg-hover")}>
             {copied ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />} {copied ? "Copied" : "Copy notes prompt"}
           </button>
@@ -205,7 +205,7 @@ export function NoteEditor({
         <label className="block text-sm">
           <span className="text-xs text-fg-muted">Folder</span>
           <select value={folderId ?? ""} onChange={(e) => setFolderId(e.target.value ? Number(e.target.value) : null)}
-            className="mt-1 w-full rounded-md border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent sm:text-sm">
+            className="mt-1 w-full rounded-lg border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent sm:text-sm">
             <option value="">— Top level —</option>
             {folderOptions.map((f) => (
               <option key={f.id} value={f.id}>{"  ".repeat(f.depth)}{f.name}</option>
@@ -218,7 +218,7 @@ export function NoteEditor({
             value={tagsInput ?? preview?.tags.join(", ") ?? ""}
             onChange={(e) => setTagsInput(e.target.value)}
             placeholder="taken from the note's front matter"
-            className="mt-1 w-full rounded-md border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent sm:text-sm"
+            className="mt-1 w-full rounded-lg border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent sm:text-sm"
           />
         </label>
       </section>
@@ -253,14 +253,14 @@ export function NoteEditor({
       {/* Step 3: paste + preview */}
       <div className="mt-4 flex gap-1 lg:hidden">
         {(["write", "preview"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={clsx("rounded-md px-3 py-1.5 text-sm capitalize", tab === t ? "bg-fg text-bg" : "text-fg-muted hover:bg-bg-hover")}>{t}</button>
+          <button key={t} onClick={() => setTab(t)} className={clsx("rounded-lg px-3 py-1.5 text-sm capitalize", tab === t ? "bg-fg text-bg" : "text-fg-muted hover:bg-bg-hover")}>{t}</button>
         ))}
       </div>
       <div className="mt-3 grid gap-4 lg:mt-4 lg:grid-cols-2">
         <textarea value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
           placeholder={"2. Paste the whole answer here (use the chat's copy button).\n\n---\ntitle: …\nsummary: …\ntags: [java, …]\n---\n\n## Overview\n…"}
-          className={clsx("h-[65dvh] w-full resize-none rounded-xl border border-border bg-bg p-4 font-mono text-[13px] leading-relaxed outline-none focus:border-accent", tab === "preview" && "hidden lg:block")} />
-        <div className={clsx("h-[65dvh] overflow-y-auto rounded-xl border border-border p-5", tab === "write" && "hidden lg:block")}>
+          className={clsx("h-[65dvh] w-full resize-none card bg-bg p-4 font-mono text-[13px] leading-relaxed outline-none focus:border-accent", tab === "preview" && "hidden lg:block")} />
+        <div className={clsx("h-[65dvh] overflow-y-auto card p-5", tab === "write" && "hidden lg:block")}>
           {preview?.body ? (
             <>
               {preview.title && <h2 className="text-2xl font-bold tracking-tight">{preview.title}</h2>}

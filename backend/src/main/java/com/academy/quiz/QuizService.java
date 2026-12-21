@@ -134,9 +134,10 @@ public class QuizService {
         attempt.finish(score);
 
         ConceptProgress p = learn.progressFor(userId, attempt.getConceptId());
-        p.markViewed();
-        // A one-question daily drill is practice, not a measurement — it must not swing concept mastery.
+        // A one-question daily drill is practice, not a measurement — it must not swing concept mastery,
+        // nor make "continue learning" jump to the drill's topic.
         if (!"DRILL".equals(attempt.getMode())) {
+            p.markViewed();
             p.setMastery(Grader.nextMastery(hadPrior ? p.getMastery() : null, weightedPct));
         }
         progressRepo.save(p);

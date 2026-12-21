@@ -24,7 +24,7 @@ export function CheatSheets() {
   return (
     <div className="space-y-3">
       {items.map((s) => (
-        <details key={s.slug} className="group rounded-xl border border-border">
+        <details key={s.slug} className="group card">
           <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
             <span className="min-w-0 flex-1">
               <span className="block font-medium">{s.title}</span>

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, Clock, NotebookPen, PenLine, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Clock, NotebookPen, PenLine, Pencil, Plus } from "lucide-react";
 import { CopyPromptButton } from "@/components/lesson/CopyPromptButton";
 import { SyncBadge } from "@/components/lesson/SyncBadge";
 import { serverApi } from "@/lib/server-api";
-import type { ConceptDetail, NoteSummary, QuestionView } from "@/lib/types";
+import type { ConceptDetail, NoteSummary } from "@/lib/types";
 import { extractToc } from "@/lib/toc";
-import { highlightCode } from "@/lib/highlight";
+import { quizCodeHtml } from "@/lib/lesson-content";
+import { lessonParts } from "@/lib/parts";
 import { Markdown } from "@/components/markdown/Markdown";
 import { DifficultyBadge } from "@/components/learn/badges";
 import { LessonActions } from "@/components/learn/LessonActions";
@@ -28,13 +29,7 @@ export default async function LessonPage({ params }: Params) {
     serverApi<NoteSummary[]>(`/notes?concept=${encodeURIComponent(slug)}`),
   ]);
 
-  // Pre-highlight quiz code snippets on the server (answers are not part of this payload).
-  const questions = c.published && c.questionCount > 0 ? await serverApi<QuestionView[]>(`/quiz/concepts/${slug}/questions`) : [];
-  const codeHtml: Record<number, string> = {};
-  await Promise.all(
-    questions.filter((q) => q.code).map(async (q) => (codeHtml[q.id] = await highlightCode(q.code!, "java"))),
-  );
-
+  const codeHtml = await quizCodeHtml(c);
   const toc = c.bodyMd ? [...extractToc(c.bodyMd), ...(c.questionCount ? [{ id: "quiz", text: "14. Quiz" }] : [])] : [];
 
   return (
@@ -59,13 +54,14 @@ export default async function LessonPage({ params }: Params) {
               {c.questionCount > 0 && <span>{c.questionCount} quiz questions</span>}
             </div>
             {c.summary && <p className="mt-4 text-lg leading-relaxed text-fg-muted">{c.summary}</p>}
+            <ReadInParts c={c} />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <LessonActions slug={c.slug} initial={c.progress} />
               <div className="flex items-center gap-3">
                 <SyncBadge slug={c.slug} sync={c.sync} />
                 <Link
                   href={`/learn/${c.slug}/edit`}
-                  className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-fg-muted hover:bg-bg-hover hover:text-fg"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-fg-muted hover:bg-bg-hover hover:text-fg"
                 >
                   <Pencil className="size-4" /> Edit
                 </Link>
@@ -82,7 +78,7 @@ export default async function LessonPage({ params }: Params) {
                   <Link
                     key={r.slug}
                     href={`/learn/${r.slug}`}
-                    className="rounded-md border border-border px-2.5 py-1 text-sm text-fg-muted transition hover:bg-bg-hover hover:text-fg"
+                    className="rounded-lg border border-border px-2.5 py-1 text-sm text-fg-muted transition hover:bg-bg-hover hover:text-fg"
                   >
                     {r.title}
                     {!r.published && <span className="ml-1.5 text-[11px] text-fg-faint">planned</span>}
@@ -111,7 +107,7 @@ export default async function LessonPage({ params }: Params) {
             <div className="mt-5 flex flex-wrap items-start gap-3">
               <Link
                 href={`/learn/${c.slug}/edit`}
-                className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
               >
                 <Plus className="size-4" /> Add lesson
               </Link>
@@ -121,10 +117,10 @@ export default async function LessonPage({ params }: Params) {
         )}
 
         {/* Personal notes on this topic */}
-        <section className="mt-12 rounded-xl border border-border p-5">
+        <section className="mt-12 card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-semibold"><NotebookPen className="size-4 text-fg-muted" /> Your notes on this topic</h2>
-            <Link href={`/notes/new?concept=${c.slug}`} className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-sm hover:bg-bg-hover">
+            <Link href={`/notes/new?concept=${c.slug}`} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-sm hover:bg-bg-hover">
               <Plus className="size-4" /> Add a note
             </Link>
           </div>
@@ -134,7 +130,7 @@ export default async function LessonPage({ params }: Params) {
             <ul className="mt-3 space-y-1">
               {myNotes.map((n) => (
                 <li key={n.id}>
-                  <Link href={`/notes/${n.id}`} className="block rounded-md px-2 py-1.5 text-sm hover:bg-bg-subtle">
+                  <Link href={`/notes/${n.id}`} className="block rounded-lg px-2 py-1.5 text-sm hover:bg-bg-subtle">
                     <span className="font-medium">{n.title}</span>
                     {n.summary && <span className="block truncate text-xs text-fg-faint">{n.summary}</span>}
                   </Link>
@@ -168,6 +164,30 @@ export default async function LessonPage({ params }: Params) {
           </div>
         </aside>
       )}
+    </div>
+  );
+}
+
+/** The easy way in: one short part at a time, continuing where you stopped. */
+function ReadInParts({ c }: { c: ConceptDetail }) {
+  const parts = lessonParts(c.bodyMd ?? "");
+  if (parts.length < 2) return null;
+  const finished = c.progress.status === "COMPLETED";
+  const read = Math.min(c.progress.partsRead, parts.length);
+  const next = parts[read];
+  return (
+    <div className="card mt-6 flex flex-wrap items-center gap-4 p-5">
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="font-semibold">
+          {finished ? "Read it again in short parts" : read === 0 ? `Read it in ${parts.length} short parts` : next ? `Continue with part ${read + 1} of ${parts.length}` : "All parts read, take the quiz"}
+        </p>
+        <p className="text-sm text-fg-muted">
+          {finished || !next ? "Your place is saved on every device." : `${next.title}, about ${next.minutes} min`}
+        </p>
+      </div>
+      <Link href={`/learn/${c.slug}/read`} className="btn-primary">
+        <BookOpen className="size-4" /> {read === 0 || finished ? "Start reading" : "Continue"}
+      </Link>
     </div>
   );
 }

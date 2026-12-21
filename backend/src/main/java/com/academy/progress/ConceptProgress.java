@@ -61,6 +61,13 @@ public class ConceptProgress {
     @Column(name = "completed_at")
     private OffsetDateTime completedAt;
 
+    /** Short lesson parts read so far (lessons are split into 2-3 minute parts for reading). */
+    @Column(name = "parts_read", nullable = false)
+    private int partsRead;
+
+    @Column(name = "last_part_at")
+    private OffsetDateTime lastPartAt;
+
     protected ConceptProgress() {
     }
 
@@ -74,6 +81,13 @@ public class ConceptProgress {
         if (status == Status.NOT_STARTED) status = Status.IN_PROGRESS;
     }
 
+    /** Records reading up to part {@code parts}; going back to an earlier part never loses your place. */
+    public void readUpTo(int parts) {
+        partsRead = Math.max(partsRead, parts);
+        lastPartAt = OffsetDateTime.now();
+        markViewed();
+    }
+
     public void setCompleted(boolean completed) {
         if (completed && status != Status.COMPLETED) {
             status = Status.COMPLETED;
@@ -84,6 +98,7 @@ public class ConceptProgress {
         }
     }
 
+    public int getPartsRead() { return partsRead; }
     public Long getUserId() { return userId; }
     public Long getConceptId() { return conceptId; }
     public Status getStatus() { return status; }

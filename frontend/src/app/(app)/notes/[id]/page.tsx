@@ -39,12 +39,12 @@ export default async function NotePage({ params }: Params) {
 
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
           {note.conceptSlug && (
-            <Link href={`/learn/${note.conceptSlug}`} className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-1 text-accent hover:underline">
+            <Link href={`/learn/${note.conceptSlug}`} className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2 py-1 text-accent hover:underline">
               <BookOpen className="size-3.5" /> {note.conceptTitle}
             </Link>
           )}
           {note.tags.map((t) => (
-            <Link key={t} href={`/notes?tag=${encodeURIComponent(t)}`} className="inline-flex items-center rounded-md border border-border px-2 py-1 text-fg-muted hover:bg-bg-hover">
+            <Link key={t} href={`/notes?tag=${encodeURIComponent(t)}`} className="inline-flex items-center rounded-lg border border-border px-2 py-1 text-fg-muted hover:bg-bg-hover">
               <Hash className="size-3" />{t}
             </Link>
           ))}

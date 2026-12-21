@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { CheckCircle2, Eye, Lightbulb, Loader2, RotateCcw, Trophy, XCircle } from "lucide-react";
@@ -26,6 +27,10 @@ interface Props {
   lastQuiz: { score: number; total: number } | null;
   /** Server-highlighted code snippets keyed by question id. */
   codeHtml: Record<number, string>;
+  /** Mark the lesson complete when the quiz is finished (used after reading it part by part). */
+  completeLesson?: boolean;
+  /** Shows a Continue button after the results. */
+  onContinue?: () => void;
 }
 
 type Phase =
@@ -33,7 +38,7 @@ type Phase =
   | { kind: "running"; attempt: AttemptView; index: number; results: Record<number, AnswerResult> }
   | { kind: "done"; attempt: AttemptView; results: Record<number, AnswerResult>; finish: FinishResult };
 
-export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) {
+export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml, completeLesson, onContinue }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +65,9 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) 
     try {
       const f = await api<FinishResult>(`/quiz/attempts/${attempt.attemptId}/finish`, { method: "POST" });
       setPhase({ kind: "done", attempt, results, finish: f });
+      if (completeLesson) {
+        await api(`/learn/concepts/${conceptSlug}/progress`, { method: "PUT", body: JSON.stringify({ completed: true }) });
+      }
       router.refresh(); // update mastery / dashboard data rendered on the server
     } catch (e) {
       setError((e as Error).message);
@@ -70,7 +78,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) 
 
   if (phase.kind === "idle") {
     return (
-      <div className="rounded-xl border border-border p-6">
+      <div className="card p-6">
         <p className="font-medium">Check your understanding</p>
         <p className="mt-1 text-sm text-fg-muted">
           {questionCount} questions, easy → hard. Hints reduce the credit a little; explanations appear after each answer.
@@ -81,7 +89,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) 
         <button
           onClick={() => start()}
           disabled={loading}
-          className="mt-4 inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
         >
           {loading && <Loader2 className="size-4 animate-spin" />}
           {lastQuiz ? "Retake quiz" : "Start quiz"}
@@ -95,7 +103,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) 
     const { finish: f, attempt } = phase;
     const wrong = attempt.questions.filter((q) => f.incorrectQuestionIds.includes(q.id));
     return (
-      <div className="rounded-xl border border-border p-6">
+      <div className="card p-6">
         <div className="flex items-center gap-3">
           <Trophy className={clsx("size-8", f.pct >= 80 ? "text-success" : f.pct >= 50 ? "text-warning" : "text-danger")} />
           <div>
@@ -119,11 +127,13 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) 
           </div>
         )}
         <div className="mt-6 flex flex-wrap gap-2">
+          {onContinue && <button onClick={onContinue} className="btn-primary">Continue</button>}
+          {completeLesson && !onContinue && <Link href="/today" className="btn-primary">Lesson complete, back to Today</Link>}
           {wrong.length > 0 && (
             <button
               onClick={() => start(wrong.map((q) => q.id))}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
             >
               <RotateCcw className="size-4" /> Retry {wrong.length} incorrect
             </button>
@@ -131,7 +141,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) 
           <button
             onClick={() => start()}
             disabled={loading}
-            className="rounded-md border border-border px-4 py-2 text-sm text-fg-muted hover:bg-bg-hover hover:text-fg disabled:opacity-60"
+            className="rounded-lg border border-border px-4 py-2 text-sm text-fg-muted hover:bg-bg-hover hover:text-fg disabled:opacity-60"
           >
             Retake all
           </button>
@@ -147,7 +157,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) 
   const isLast = index === total - 1;
 
   return (
-    <div className="rounded-xl border border-border p-5 md:p-6">
+    <div className="card p-5 md:p-6">
       <div className="mb-4 flex items-center justify-between gap-3 text-xs text-fg-muted">
         <span>
           Question {index + 1} of {total} · {TYPE_LABEL[q.type]}
@@ -170,7 +180,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml }: Props) 
           <button
             onClick={() => (isLast ? finish(attempt, results) : setPhase({ ...phase, index: index + 1 }))}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
           >
             {loading && <Loader2 className="size-4 animate-spin" />}
             {isLast ? "See results" : "Next question"}
@@ -323,14 +333,14 @@ export function QuestionCard({
             <button
               onClick={() => submit(text || null, true)}
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-md border border-success/40 bg-success/10 px-3 py-1.5 text-sm text-success"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-success/40 bg-success/10 px-3 py-1.5 text-sm text-success"
             >
               <CheckCircle2 className="size-4" /> Yes, I got it
             </button>
             <button
               onClick={() => submit(text || null, false)}
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-md border border-danger/40 bg-danger/10 px-3 py-1.5 text-sm text-danger"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 bg-danger/10 px-3 py-1.5 text-sm text-danger"
             >
               <XCircle className="size-4" /> No, I missed it
             </button>
@@ -344,7 +354,7 @@ export function QuestionCard({
           {q.selfGraded ? (
             <button
               onClick={() => setRevealed(true)}
-              className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm hover:bg-bg-hover"
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm hover:bg-bg-hover"
             >
               <Eye className="size-4" /> Reveal model answer
             </button>
@@ -352,7 +362,7 @@ export function QuestionCard({
             <button
               onClick={() => submit(options ? selected : text)}
               disabled={submitting || (options ? selected === null : !text.trim())}
-              className="inline-flex items-center gap-2 rounded-md bg-fg px-4 py-2 text-sm font-medium text-bg transition hover:opacity-90 disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg transition hover:opacity-90 disabled:opacity-40"
             >
               {submitting && <Loader2 className="size-4 animate-spin" />}
               Check answer

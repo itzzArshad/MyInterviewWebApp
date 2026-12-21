@@ -52,7 +52,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         aria-modal="true"
         aria-label="Search"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-bg-elevated shadow-2xl"
+        className="w-full max-w-lg overflow-hidden card bg-bg-elevated shadow-2xl"
       >
         <div className="flex items-center gap-2 border-b border-border px-4">
           <Search className="size-4 text-fg-faint" />
@@ -87,7 +87,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 onMouseEnter={() => setIndex(i)}
                 onClick={() => go(e)}
                 className={clsx(
-                  "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm",
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm",
                   i === index ? "bg-bg-hover" : "",
                 )}
               >

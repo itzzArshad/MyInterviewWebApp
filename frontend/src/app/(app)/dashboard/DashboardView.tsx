@@ -2,17 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import clsx from "clsx";
-import { AlertTriangle, ArrowRight, Bookmark, BookOpen, Flame, Gauge, Loader2, RotateCcw, Target, TrendingUp } from "lucide-react";
+import { AlertTriangle, Bookmark, Flame, Gauge, Loader2, Target, TrendingUp } from "lucide-react";
 import { api } from "@/lib/api";
 import type { ConceptRef, Dashboard } from "@/lib/types";
-import { NAV } from "@/lib/nav";
 import { MasteryPill, ProgressBar } from "@/components/learn/badges";
-
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
 
 export function DashboardView() {
   const [data, setData] = useState<Dashboard | null>(null);
@@ -35,10 +28,10 @@ export function DashboardView() {
     );
   }
 
-  const { stats, continueLearning: next } = data;
+  const { stats } = data;
   const cards = [
     { label: "Overall progress", value: `${stats.overallProgressPct}%`, sub: `${stats.conceptsCompleted} / ${stats.conceptsTotal} lessons`, icon: TrendingUp },
-    { label: "Streak", value: `${stats.streakDays} day${stats.streakDays === 1 ? "" : "s"}`, sub: "finished training sessions", icon: Flame },
+    { label: "Streak", value: `${stats.streakDays} day${stats.streakDays === 1 ? "" : "s"}`, sub: "one rest day a week is fine", icon: Flame },
     {
       label: "Quiz average",
       value: stats.quizAveragePct == null ? "—" : `${stats.quizAveragePct}%`,
@@ -51,36 +44,14 @@ export function DashboardView() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 md:px-12 md:py-12">
       <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-        {greeting()}, {data.displayName}
+        Your progress
       </h1>
-      <p className="mt-1 text-fg-muted">Pick up where you left off.</p>
-
-      {/* Continue learning */}
-      <Link
-        href={next ? `/learn/${next.slug}` : "/learn"}
-        className="group mt-8 flex items-center gap-4 rounded-xl border border-border p-4 transition hover:bg-bg-subtle md:p-5"
-      >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-          <BookOpen className="size-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xs font-medium tracking-wide text-fg-faint uppercase">
-            {next ? (next.started ? "Continue learning" : "Up next") : "All caught up"}
-          </span>
-          <span className="block truncate font-medium">{next ? next.title : "Every published lesson is complete 🎉"}</span>
-          {next && (
-            <span className="block truncate text-sm text-fg-muted">
-              {next.subjectTitle} · {next.chapterTitle}
-            </span>
-          )}
-        </span>
-        <ArrowRight className="size-4 text-fg-faint transition group-hover:translate-x-0.5 group-hover:text-fg" />
-      </Link>
+      <p className="mt-1 text-fg-muted">What you have built so far, and where to look next.</p>
 
       {/* Stats */}
       <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
-          <div key={c.label} className="rounded-xl border border-border p-4">
+          <div key={c.label} className="card p-4">
             <div className="flex items-center gap-1.5 text-xs text-fg-muted">
               <c.icon className="size-3.5" />
               {c.label}
@@ -140,32 +111,6 @@ export function DashboardView() {
         />
       </div>
 
-      {/* Modules */}
-      <section className="mt-12">
-        <h2 className="mb-4 text-sm font-semibold text-fg-muted">Modules</h2>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {data.modules.map((m) => {
-            const nav = NAV.find((n) => n.key === m.key);
-            const Icon = nav?.icon ?? RotateCcw;
-            return (
-              <li key={m.key}>
-                <Link href={nav?.href ?? "/dashboard"} className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-bg-subtle">
-                  <Icon className="size-4 text-fg-muted" />
-                  <span className="flex-1 text-sm">{m.title}</span>
-                  <span
-                    className={clsx(
-                      "rounded px-1.5 py-0.5 text-[10px] font-medium",
-                      m.available ? "bg-success/15 text-success" : "bg-bg-hover text-fg-faint",
-                    )}
-                  >
-                    {m.available ? "Live" : `Phase ${m.phase}`}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
     </div>
   );
 }
@@ -195,7 +140,7 @@ function ConceptList({
         <ul className="space-y-0.5">
           {items.map((c) => (
             <li key={c.slug}>
-              <Link href={`/learn/${c.slug}`} className="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm transition hover:bg-bg-subtle">
+              <Link href={`/learn/${c.slug}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm transition hover:bg-bg-subtle">
                 <span className="flex-1 truncate">{c.title}</span>
                 {showMastery && <MasteryPill value={c.mastery} />}
               </Link>
@@ -237,7 +182,7 @@ function Heatmap({ activity }: { activity: { date: string; completed: boolean }[
             {col.map((c) => (
               <div
                 key={c.date}
-                title={c.future ? undefined : `${c.date}${c.done ? " · session completed" : c.on ? " · opened" : ""}`}
+                title={c.future ? undefined : `${c.date}${c.done ? " · trained" : c.on ? " · opened" : ""}`}
                 className="aspect-square w-full rounded-[3px]"
                 style={{
                   background: c.future ? "transparent" : c.done ? "var(--heat-1)" : c.on ? "var(--heat-half)" : "var(--heat-0)",
@@ -248,7 +193,7 @@ function Heatmap({ activity }: { activity: { date: string; completed: boolean }[
         ))}
       </div>
       <p className="mt-2 text-xs text-fg-faint">
-        {done.size} session{done.size === 1 ? "" : "s"} completed · {active.size} day{active.size === 1 ? "" : "s"} active
+        {done.size} day{done.size === 1 ? "" : "s"} trained · {active.size} day{active.size === 1 ? "" : "s"} active
       </p>
     </div>
   );

@@ -29,7 +29,7 @@ export function GitHubSettings({ status }: { status: GitHubStatus }) {
   }
 
   return (
-    <section className="mt-8 rounded-xl border border-border p-5">
+    <section className="mt-8 card p-5">
       <h2 className="flex items-center gap-2 font-semibold">
         <GitBranch className="size-4" /> Lessons on GitHub
       </h2>
@@ -46,14 +46,14 @@ export function GitHubSettings({ status }: { status: GitHubStatus }) {
             <button
               onClick={() => run("push")}
               disabled={busy !== null}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-bg-hover disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-bg-hover disabled:opacity-60"
             >
               {busy === "push" ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4" />} Back up lessons &amp; notes
             </button>
             <button
               onClick={() => run("pull")}
               disabled={busy !== null}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-bg-hover disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-bg-hover disabled:opacity-60"
             >
               {busy === "pull" ? <Loader2 className="size-4 animate-spin" /> : <CloudDownload className="size-4" />} Restore from GitHub
             </button>

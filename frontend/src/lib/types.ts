@@ -104,6 +104,8 @@ export interface ProgressView {
   status: ProgressStatus;
   mastery: number;
   bookmarked: boolean;
+  /** Short parts read so far, see lib/parts.ts. */
+  partsRead: number;
 }
 
 export interface ConceptDetail {
@@ -410,14 +412,21 @@ export interface TodayStep {
 
 export interface TodayView {
   date: string;
+  /** Today counts toward the streak (one real activity is enough). */
   completed: boolean;
+  /** All four steps are done. */
+  fullSession: boolean;
   streak: number;
+  restDayLeft: boolean;
+  week: { date: string; completed: boolean }[];
   steps: TodayStep[];
   revision: RevisionStats;
   learn: ContinueItem | null;
   drill: { questionId: number; conceptSlug: string; conceptTitle: string; type: string } | null;
   explainKey: string | null;
   explainQuestion: string | null;
+  readyLessons: number;
+  toPrepare: Ref | null;
 }
 
 // ---------------------------------------------------------------- notes

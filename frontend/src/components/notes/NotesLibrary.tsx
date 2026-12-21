@@ -168,11 +168,11 @@ export function NotesLibrary() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="min-w-0 flex-1 truncate text-2xl font-bold tracking-tight md:text-3xl">{heading}</h1>
           {currentFolder && (
-            <button onClick={() => newFolder(currentFolder.id)} className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-bg-hover">
+            <button onClick={() => newFolder(currentFolder.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-bg-hover">
               <FolderPlus className="size-4" /> Sub-folder
             </button>
           )}
-          <Link href={newHref} className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-1.5 text-sm font-medium text-white hover:opacity-90">
+          <Link href={newHref} className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-3.5 py-1.5 text-sm font-medium text-white hover:opacity-90">
             <Plus className="size-4" /> New note
           </Link>
         </div>
@@ -204,7 +204,7 @@ export function NotesLibrary() {
           )}
           {notes.map((n) => (
             <li key={n.id}>
-              <Link href={`/notes/${n.id}`} className="block rounded-xl border border-border p-4 transition hover:bg-bg-subtle">
+              <Link href={`/notes/${n.id}`} className="block card p-4 transition hover:bg-bg-subtle">
                 <div className="flex items-start gap-2">
                   <span className="min-w-0 flex-1 font-semibold">{n.title}</span>
                   {n.pinned && <Pin className="size-4 shrink-0 text-accent" />}
@@ -248,7 +248,7 @@ function pathIds(f: FolderNode | undefined, byId: Map<number, FolderNode>): Set<
 
 function SideItem({ icon: Icon, label, count, active, onClick }: { icon: typeof Pin; label: string; count: number; active: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} className={clsx("flex w-full items-center gap-2 rounded-md px-2 py-1.5", active ? "bg-bg-hover font-medium text-fg" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}>
+    <button onClick={onClick} className={clsx("flex w-full items-center gap-2 rounded-lg px-2 py-1.5", active ? "bg-bg-hover font-medium text-fg" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}>
       <Icon className="size-4" />
       <span className="flex-1 text-left">{label}</span>
       <span className="text-xs text-fg-faint">{count}</span>
@@ -277,7 +277,7 @@ function FolderRow({
 
   return (
     <li>
-      <div className={clsx("group relative flex items-center rounded-md", isActive ? "bg-bg-hover font-medium" : "hover:bg-bg-hover")} style={{ paddingLeft: `${node.depth * 0.75}rem` }}>
+      <div className={clsx("group relative flex items-center rounded-lg", isActive ? "bg-bg-hover font-medium" : "hover:bg-bg-hover")} style={{ paddingLeft: `${node.depth * 0.75}rem` }}>
         <button onClick={() => setOpen((o) => !o)} aria-label={open ? "Collapse" : "Expand"}
           className={clsx("flex size-6 shrink-0 items-center justify-center text-fg-faint", node.children.length === 0 && "invisible")}>
           <ChevronRight className={clsx("size-3.5 transition-transform", open && "rotate-90")} />

@@ -39,7 +39,7 @@ export function MistakeJournal() {
       </p>
       <ul className="space-y-2">
         {items.map((m) => (
-          <li key={m.id} className={clsx("rounded-xl border border-border", m.resolved && "opacity-60")}>
+          <li key={m.id} className={clsx("card", m.resolved && "opacity-60")}>
             <button onClick={() => setOpen(open === m.id ? null : m.id)} className="flex w-full items-start gap-3 p-4 text-left">
               {m.resolved ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /> : <Circle className="mt-0.5 size-4 shrink-0 text-danger" />}
               <span className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ export function MistakeJournal() {
                   />
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button onClick={() => update(m, { resolved: !m.resolved })} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-bg-hover">
+                  <button onClick={() => update(m, { resolved: !m.resolved })} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-bg-hover">
                     {m.resolved ? "Reopen" : "I understand it now"}
                   </button>
                   <Link href={`/learn/${m.conceptSlug}`} className="text-sm text-accent underline-offset-2 hover:underline">Open the lesson</Link>

@@ -6,7 +6,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ActivityService {
@@ -52,27 +55,39 @@ public class ActivityService {
                 .stream().map(a -> new Day(a.getActivityDate(), a.isSessionCompleted())).toList();
     }
 
-    /** Streak = consecutive days with a completed training session (opening the app is not enough). */
+    /** Days you trained; opening the app is not enough. One missed day in any seven is a rest day, not a reset. */
     public int sessionStreak(Long userId) {
+        return streak(userId).days();
+    }
+
+    public Streak streak(Long userId) {
         LocalDate today = time.today();
-        List<LocalDate> completed = daysSince(userId, today.minusDays(400)).stream()
-                .filter(Day::completed).map(Day::date).toList();
-        return currentStreak(completed, today);
+        return currentStreak(daysSince(userId, today.minusDays(400)).stream()
+                .filter(Day::completed).map(Day::date).toList(), today);
+    }
+
+    /** @param restDayLeft whether one more missed day would still keep the streak */
+    public record Streak(int days, boolean restDayLeft) {
     }
 
     /**
-     * Consecutive days ending today - or ending yesterday, so the streak
-     * is not shown as broken before you have studied today.
+     * Walks back from today counting trained days. Today is never held against you before it is over, and a
+     * single missed day is forgiven when the previous forgiven one is at least a week away. Two in a row end it.
      */
-    public static int currentStreak(List<LocalDate> daysDesc, LocalDate today) {
-        int streak = 0;
-        LocalDate expected = daysDesc.contains(today) ? today : today.minusDays(1);
-        for (LocalDate d : daysDesc) {
-            if (d.isAfter(expected)) continue;
-            if (!d.equals(expected)) break;
-            streak++;
-            expected = expected.minusDays(1);
+    public static Streak currentStreak(Collection<LocalDate> trained, LocalDate today) {
+        Set<LocalDate> days = new HashSet<>(trained);
+        int count = 0;
+        LocalDate lastRest = null, newestRest = null;
+        for (LocalDate d = today; ; d = d.minusDays(1)) {
+            if (days.contains(d)) {
+                count++;
+                if (newestRest == null) newestRest = lastRest; // only a rest day with training before it was "used"
+            } else if (!d.equals(today)) {
+                if (lastRest != null && lastRest.toEpochDay() - d.toEpochDay() < 7) break;
+                lastRest = d;
+            }
         }
-        return streak;
+        boolean left = newestRest == null || today.toEpochDay() - newestRest.toEpochDay() >= 7;
+        return new Streak(count, left);
     }
 }
