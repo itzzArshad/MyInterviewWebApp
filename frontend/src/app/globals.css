@@ -114,10 +114,25 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+html { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+
 /* Respect iPhone notch / home indicator when installed as a PWA */
 .safe-top { padding-top: env(safe-area-inset-top); }
 .safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
+}
+/* The end of a page, and buttons that float, stay clear of the phone's bottom bar (4rem) and home indicator. */
+.above-bar { padding-bottom: calc(6rem + var(--safe-bottom)); }
+.float-above-bar { bottom: calc(5rem + var(--safe-bottom)); }
+.float-bottom { bottom: calc(1.25rem + var(--safe-bottom)); }
+@media (width >= 48rem) {
+  .above-bar { padding-bottom: 3rem; }
+  .float-above-bar, .float-bottom { bottom: 2rem; }
+}
+
+/* iPhones zoom the page when a focused box has text smaller than 16px. */
+@media (pointer: coarse) {
+  input:not(.text-2xl), select, textarea:not(.note-text) { font-size: 16px; }
 }
 
 /* ------------------------------------------------------------------ Markdown (lessons, notes) */
@@ -252,7 +267,7 @@ body {
 .md-compact > * + * { margin-top: 0.6em; }
 .md-compact pre { background: var(--code-bg) !important; border-radius: 4px; border: 1px solid var(--border); padding: 0.8rem 1rem; }
 
-:focus-visible:not(.note-text) {
+:focus-visible:not(textarea) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;

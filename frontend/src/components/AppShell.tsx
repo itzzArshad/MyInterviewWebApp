@@ -79,7 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main className="flex-1 pb-24 md:pb-12">{children}</main>
+          <main className="above-bar flex-1">{children}</main>
         </div>
 
         <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg-subtle md:hidden">

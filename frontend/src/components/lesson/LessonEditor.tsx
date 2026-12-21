@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { AlertTriangle, CheckCircle2, Loader2, Save, Trash2, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardPaste, Loader2, Save, Trash2, XCircle } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { LessonPreview, LessonSource, SaveResult } from "@/lib/types";
 import { InlineMarkdown } from "@/components/markdown/InlineMarkdown";
@@ -94,6 +94,19 @@ export function LessonEditor({ source }: { source: LessonSource }) {
       const errs = e instanceof ApiError && Array.isArray(e.problem?.errors) ? (e.problem!.errors as string[]) : [(e as Error).message];
       setSaveErrors(errs);
       setSaving(false);
+    }
+  }
+
+  /** Fills the box straight from the clipboard: no keyboard, no long press. */
+  async function paste() {
+    setSaveErrors(null);
+    try {
+      const copied = await navigator.clipboard.readText();
+      if (!copied.trim()) return setSaveErrors(["Nothing is copied yet. Press Copy on the AI's answer first."]);
+      if (text.trim() && text !== copied && !confirm("Replace the text in the box with what you copied?")) return;
+      setText(copied);
+    } catch {
+      setSaveErrors(["The browser did not allow pasting. Tap inside the box and paste there."]);
     }
   }
 
@@ -205,17 +218,18 @@ export function LessonEditor({ source }: { source: LessonSource }) {
         )}
       </div>
 
-      {/* Mobile tabs */}
-      <div className="mt-4 flex gap-1 lg:hidden">
+      {/* Write or preview (phones), and paste */}
+      <div className="mt-4 flex items-center gap-1">
         {(["write", "preview"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={clsx("rounded-lg px-3 py-1.5 text-sm capitalize", tab === t ? "bg-accent-strong text-on-strong" : "text-fg-muted hover:bg-bg-hover")}
+            className={clsx("min-h-9 rounded-lg px-3 text-sm capitalize lg:hidden", tab === t ? "bg-accent-strong text-on-strong" : "text-fg-muted hover:bg-bg-hover")}
           >
             {t}
           </button>
         ))}
+        <button onClick={paste} disabled={saving} className="btn-secondary btn-sm ml-auto lg:ml-0"><ClipboardPaste className="size-4" /> Paste</button>
       </div>
 
       <div className="mt-3 grid gap-4 lg:mt-4 lg:grid-cols-2">

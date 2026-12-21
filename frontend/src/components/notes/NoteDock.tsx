@@ -67,7 +67,7 @@ export function NoteDock({ topic, children, active = true, below }: {
       <div data-note={open ? "open" : "closed"} className={clsx("group/dock transition-[padding] duration-200", open ? "max-lg:pb-[62dvh] lg:pr-[25rem]" : "max-md:pb-20")}>{children}</div>
 
       {active && !open && (
-        <button onClick={show} className={clsx("btn-secondary fixed right-4 z-20 shadow-lg md:right-8 md:bottom-8", below === "3.5rem" ? "bottom-6" : "bottom-20 xl:hidden")}>
+        <button onClick={show} className={clsx("btn-secondary fixed right-4 z-20 shadow-lg md:right-8", below === "3.5rem" ? "float-bottom" : "float-above-bar xl:hidden")}>
           <NotebookPen className="size-5" /> Write a note
         </button>
       )}
