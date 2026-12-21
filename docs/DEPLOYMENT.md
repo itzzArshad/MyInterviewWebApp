@@ -102,7 +102,7 @@ API every 10 minutes so you rarely hit Render's ~50 s cold start.
 | Service | Limit | Effect / mitigation |
 |---|---|---|
 | Render free | 512 MB RAM; sleeps after 15 min idle; 750 instance-hours/month | Keep-alive ping; JVM tuned for 512 MB in the Dockerfile. One always-on service ≈ 744 h/month fits. |
-| Neon free | ~0.5 GB storage; compute auto-suspends when idle | First query after idle takes ~1 s. Text lessons are tiny. |
+| Neon free | 100 CU-hours/month per project (≈400 h of the smallest compute), 1 GB storage, 5 GB egress; sleeps after 5 idle minutes | First query after idle takes ~1 s. Nothing may poll the database: `/actuator/health` deliberately skips it. If the quota runs out, connections fail with SQLSTATE `53000` until the next billing period or a plan change; no data is deleted. |
 | Vercel Hobby | Non-commercial use | Personal learning app — fine. |
 | GitHub Actions | Scheduled workflows pause after 60 days without repo activity | Re-enable in the Actions tab if the API starts sleeping. |
 

@@ -28,6 +28,11 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    db:
+      # Render polls /actuator/health constantly and a cron job pings it. Querying the database each time
+      # keeps Neon awake 24/7 and burns the free 100 CU-hours in ~17 days, so health must not touch it.
+      enabled: false
 
 academy:
   jwt:
