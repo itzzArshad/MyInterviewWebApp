@@ -108,3 +108,28 @@ API every 10 minutes so you rarely hit Render's ~50 s cold start.
 
 **What if the database is lost?** Lessons: **Settings → Restore from GitHub** rebuilds them from `academy-content`.
 Progress/quiz history live only in Neon — automated nightly database backups are planned for Phase 7.
+
+---
+
+## Moving to another database
+
+Lessons and notes come back from GitHub (**Settings → Restore from GitHub**). Learning history lives only in the
+database: progress, quizzes, revision cards, mistakes, interview answers and streak. This tool copies it from the
+old database into the new one, along with any lesson or note that never reached GitHub.
+
+1. Create `backend/.env.merge.local` (git-ignored) with both connection strings:
+   ```properties
+   OLD_DATABASE_URL=postgresql://...   # copy from here (only read)
+   NEW_DATABASE_URL=postgresql://...   # the database the live app uses now
+   ```
+2. In PowerShell, from `backend`, preview it. Nothing is saved:
+   ```powershell
+   $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.4"
+   .\mvnw.cmd -q spring-boot:run "-Dspring-boot.run.main-class=com.academy.tools.ProgressMergeTool"
+   ```
+3. If the numbers look right, run the same command with `"-Dspring-boot.run.arguments=--apply"` added.
+4. Delete `.env.merge.local`.
+
+How it merges: the most recent activity wins, nothing is deleted from the new database, and everything is saved in one
+transaction or not at all. Running it twice is safe. Unfinished quizzes are ignored. History is **skipped** for a
+question whose text has changed since, rather than attached to a different question.
