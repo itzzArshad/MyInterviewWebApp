@@ -84,7 +84,7 @@ function Writing({ label, ask, rows, value, onChange, autoFocus, code, wide }: {
   return (
     <div className={clsx("group/q border-t border-border py-5", wide && "md:grid md:grid-cols-[10rem_1fr] md:gap-8 md:py-7")}>
       <div className={clsx("flex items-baseline justify-between gap-2", wide && "md:flex-col md:justify-start")}>
-        <label className="text-lg font-bold group-focus-within/q:text-book-text" htmlFor={`note-${label}`}>{label}</label>
+        <label className="font-semibold group-focus-within/q:text-accent" htmlFor={`note-${label}`}>{label}</label>
         {code && (
           <button type="button" onClick={() => insert(`${value && !value.endsWith("\n") ? "\n" : ""}\`\`\`java\n\n\`\`\`\n`, 5)} className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-sm text-fg-muted hover:bg-bg-hover hover:text-fg">
             <Code2 className="size-4" /> Add code
@@ -99,7 +99,7 @@ function Writing({ label, ask, rows, value, onChange, autoFocus, code, wide }: {
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
         placeholder={ask}
-        className="note-text mt-1.5 block w-full resize-none overflow-hidden bg-transparent caret-book-text outline-none placeholder:text-fg-faint md:mt-0"
+        className="note-text mt-1.5 block w-full resize-none overflow-hidden bg-transparent caret-accent outline-none placeholder:text-fg-faint md:mt-0"
       />
     </div>
   );

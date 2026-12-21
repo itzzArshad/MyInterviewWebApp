@@ -47,7 +47,7 @@ export function NoteDesk({ note, topic, folderId = null }: { note: NoteDetail | 
   }
 
   return (
-    <div data-subject={topic?.subject ?? "none"} className="mx-auto max-w-4xl px-4 py-6 md:px-8 md:py-10">
+    <div className="mx-auto max-w-3xl px-4 py-6 md:px-8 md:py-10">
       <div className="mb-5 flex items-center justify-between gap-4">
         {topic ? <Link href={`/learn/${topic.slug}`} className="text-fg-muted underline underline-offset-4 hover:text-fg">Open the lesson</Link> : <span />}
         <div className="flex items-center gap-4">
@@ -55,8 +55,8 @@ export function NoteDesk({ note, topic, folderId = null }: { note: NoteDetail | 
           <button onClick={done} disabled={leaving || missingTitle} className="btn-primary">{leaving && <Loader2 className="size-4 animate-spin" />} Done</button>
         </div>
       </div>
-      <div className="bg-paper">
-        <label className="block bg-book px-5 py-7 text-book-ink md:px-10 md:py-10">
+      <div className="card overflow-hidden">
+        <label className="block border-b border-border px-5 py-5 md:px-9 md:py-6">
           <span className="sr-only">Title</span>
           <input
             value={title}
@@ -64,11 +64,11 @@ export function NoteDesk({ note, topic, folderId = null }: { note: NoteDetail | 
             onChange={(e) => update(e.target.value, content)}
             placeholder="What is this note about?"
             autoFocus={!title}
-            className="w-full bg-transparent text-3xl font-extrabold tracking-tight outline-none [font-stretch:88%] placeholder:text-current placeholder:opacity-70 md:text-5xl"
+            className="w-full bg-transparent text-2xl font-semibold outline-none placeholder:text-current placeholder:opacity-70 md:text-3xl"
           />
         </label>
-        {missingTitle && <p role="alert" className="px-5 pt-5 text-danger md:px-10">Give the note a title so it can be saved.</p>}
-        <div className="px-5 pb-4 *:*:first:border-t-0 md:px-10">
+        {missingTitle && <p role="alert" className="px-5 pt-5 text-danger md:px-9">Give the note a title so it can be saved.</p>}
+        <div className="px-5 pb-4 *:*:first:border-t-0 md:px-9">
           <NoteForm wide content={content} focusFirst={!!title} onChange={(c) => update(title, c)} />
         </div>
       </div>

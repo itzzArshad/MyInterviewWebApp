@@ -15,7 +15,7 @@ export function TopicPicker({ subjects, freeHref }: { subjects: SubjectNode[]; f
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-8 md:py-14">
-      <h1 className="text-4xl leading-none md:text-5xl">What is it about?</h1>
+      <h1 className="title">What is it about?</h1>
       <label className="field mt-7 flex items-center gap-3 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-fg">
         <Search className="size-5 shrink-0 text-fg-muted" />
         <span className="sr-only">Find a topic</span>
@@ -24,9 +24,9 @@ export function TopicPicker({ subjects, freeHref }: { subjects: SubjectNode[]; f
       <p className="mt-6 mb-2 text-sm text-fg-muted">{query ? `${shown.length} topic${shown.length === 1 ? "" : "s"}` : studied.length > 0 ? "Topics you have studied" : "Topics with a lesson"}</p>
       <ul className="divide-y divide-border border-y border-border">
         {shown.slice(0, 40).map((t) => (
-          <li key={t.slug} data-subject={t.subject}>
+          <li key={t.slug}>
             <Link href={`/notes/new?concept=${t.slug}`} className="flex items-center gap-3 px-1 py-3 hover:bg-bg-hover">
-              <span className="size-3.5 shrink-0 bg-book" />
+              <span className="size-2 shrink-0 rounded-full bg-accent" />
               <span className="flex-1 font-semibold">{t.title}</span>
               <span className="text-sm text-fg-muted max-sm:hidden">{t.chapter}</span>
             </Link>

@@ -20,15 +20,15 @@ export function RevisionView() {
   return (
     <>
       <h1 className="title">Revise</h1>
-      <p className="mt-3 max-w-prose text-lg text-fg-muted">Recall it before you forget it. Wrong answers come back tomorrow, right ones later and later.</p>
+      <p className="mt-1 max-w-prose text-fg-muted">Recall it before you forget it. Wrong answers come back tomorrow, right ones later and later.</p>
       <nav className="mt-8 flex gap-6 border-b border-border">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => router.replace(t.key === "review" ? "/revision" : `/revision?tab=${t.key}`)}
             className={clsx(
-              "-mb-px border-b-4 py-2.5 font-bold transition-colors",
-              tab === t.key ? "border-fg text-fg" : "border-transparent text-fg-muted hover:text-fg",
+              "-mb-px border-b-2 py-2.5 font-semibold transition-colors",
+              tab === t.key ? "border-accent-strong font-medium text-fg" : "border-transparent text-fg-muted hover:text-fg",
             )}
           >
             {t.label}

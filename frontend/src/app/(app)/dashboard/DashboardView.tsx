@@ -36,33 +36,33 @@ export function DashboardView() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 md:px-8 md:py-14">
+    <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">
       <h1 className="title">Progress</h1>
 
-      <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+      <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {numbers.map((n) => (
-          <div key={n.label} className="flex flex-col-reverse justify-end border-t-4 border-fg pt-3">
+          <div key={n.label} className="card flex flex-col-reverse justify-end p-5">
             <dt className="mt-1 text-fg-muted">{n.label}</dt>
-            <dd className="text-5xl font-extrabold tracking-tighter tabular-nums [font-stretch:86%] md:text-6xl">{n.value}</dd>
+            <dd className="text-3xl font-semibold tabular-nums">{n.value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="mt-16 grid gap-14 lg:grid-cols-2">
-        <section>
-          <h2 className="mb-5 text-3xl">Your four subjects</h2>
-          <ul className="space-y-3">
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <section className="card p-5 md:p-6">
+          <h2 className="mb-4 text-lg">Your four subjects</h2>
+          <ul className="space-y-4">
             {data.subjects.map((s) => (
-              <li key={s.slug} data-subject={s.slug}>
+              <li key={s.slug}>
                 {/* The bar is the whole subject: solid is finished, tinted is ready to read. */}
                 <Link href={`/learn?subject=${s.slug}`} className="group block">
                   <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="text-lg font-bold underline-offset-4 group-hover:underline">{s.title}</span>
+                    <span className="font-semibold underline-offset-4 group-hover:underline">{s.title}</span>
                     <span className="text-sm text-fg-muted">{s.completed} finished, {s.published} added, {s.total} in all</span>
                   </span>
-                  <span className="relative mt-1.5 block h-8 bg-bg-hover">
-                    <span className="absolute inset-y-0 left-0 bg-book opacity-35" style={{ width: `${(s.published / s.total) * 100}%` }} />
-                    <span className="absolute inset-y-0 left-0 bg-book" style={{ width: `${(s.completed / s.total) * 100}%` }} />
+                  <span className="relative mt-2 block h-2.5 overflow-hidden rounded-full bg-bg-hover">
+                    <span className="absolute inset-y-0 left-0 bg-accent opacity-30" style={{ width: `${(s.published / s.total) * 100}%` }} />
+                    <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${(s.completed / s.total) * 100}%` }} />
                   </span>
                 </Link>
               </li>
@@ -70,8 +70,8 @@ export function DashboardView() {
           </ul>
         </section>
 
-        <section>
-          <h2 className="mb-5 text-3xl">The last 16 weeks</h2>
+        <section className="card p-5 md:p-6">
+          <h2 className="mb-4 text-lg">The last 16 weeks</h2>
           <Heatmap activity={data.activity} />
         </section>
 
@@ -84,12 +84,12 @@ export function DashboardView() {
 
 function TopicList({ title, items, empty, showMastery = false }: { title: string; items: ConceptRef[]; empty: string; showMastery?: boolean }) {
   return (
-    <section>
-      <h2 className="mb-4 text-3xl">{title}</h2>
+    <section className="card p-5 md:p-6">
+      <h2 className="mb-3 text-lg">{title}</h2>
       {items.length === 0 ? (
         <p className="text-fg-muted">{empty}</p>
       ) : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className="divide-y divide-border">
           {items.map((c) => (
             <li key={c.slug}>
               <Link href={`/learn/${c.slug}`} className="flex items-center gap-3 py-3 font-semibold underline-offset-4 hover:underline">
@@ -135,7 +135,7 @@ function Heatmap({ activity }: { activity: { date: string; completed: boolean }[
               <div
                 key={c.date}
                 title={c.future ? undefined : `${c.date}${c.done ? " · trained" : c.on ? " · opened" : ""}`}
-                className="aspect-square w-full"
+                className="aspect-square w-full rounded-[4px]"
                 style={{
                   background: c.future ? "transparent" : c.done ? "var(--heat-1)" : c.on ? "var(--heat-half)" : "var(--heat-0)",
                 }}

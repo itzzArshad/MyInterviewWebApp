@@ -27,6 +27,10 @@ public class AppUser {
     @Column(name = "last_login_at")
     private OffsetDateTime lastLoginAt;
 
+    /** Days a week promised to train, 1 to 7. */
+    @Column(name = "weekly_goal", nullable = false)
+    private int weeklyGoal = 5;
+
     protected AppUser() {
     }
 
@@ -44,6 +48,9 @@ public class AppUser {
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public OffsetDateTime getLastLoginAt() { return lastLoginAt; }
 
+    public int getWeeklyGoal() { return weeklyGoal; }
+
+    public void setWeeklyGoal(int weeklyGoal) { this.weeklyGoal = weeklyGoal; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public void setDisplayName(String displayName) { this.displayName = displayName; }
     public void setLastLoginAt(OffsetDateTime lastLoginAt) { this.lastLoginAt = lastLoginAt; }

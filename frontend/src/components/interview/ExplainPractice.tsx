@@ -51,7 +51,7 @@ export function ExplainPractice() {
   return (
     <>
       <div className="mb-6 flex items-baseline justify-between">
-        <h1 className="text-3xl md:text-4xl">Explain practice</h1>
+        <h1 className="title">Explain practice</h1>
         <Link href="/interview" className="text-sm text-fg-faint hover:text-fg">
           {count > 0 ? `${count} done · ` : ""}Interview hub
         </Link>

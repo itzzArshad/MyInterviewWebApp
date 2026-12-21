@@ -29,7 +29,7 @@ export function NoteDock({ topic, children, active = true, below }: {
   /** false hides the notebook, for example during a quiz. */
   active?: boolean;
   /** Height of the header the page sits under on a wide screen. */
-  below: "3.5rem" | "4.0625rem";
+  below: "3.5rem" | "0px";
 }) {
   const [wanted, setOpen] = useState(false);
   const open = wanted && active;
@@ -64,23 +64,22 @@ export function NoteDock({ topic, children, active = true, below }: {
 
   return (
     <DockContext.Provider value={ctx}>
-      <div data-note={open ? "open" : "closed"} className={clsx("group/dock transition-[padding] duration-200", open ? "max-lg:pb-[62dvh] lg:pr-[27rem]" : "max-md:pb-20")}>{children}</div>
+      <div data-note={open ? "open" : "closed"} className={clsx("group/dock transition-[padding] duration-200", open ? "max-lg:pb-[62dvh] lg:pr-[25rem]" : "max-md:pb-20")}>{children}</div>
 
       {active && !open && (
-        <button onClick={show} className={clsx("btn-primary fixed right-4 z-20 shadow-lg md:right-8 md:bottom-8", below === "3.5rem" ? "bottom-6" : "bottom-20 xl:hidden")}>
+        <button onClick={show} className={clsx("btn-secondary fixed right-4 z-20 shadow-lg md:right-8 md:bottom-8", below === "3.5rem" ? "bottom-6" : "bottom-20 xl:hidden")}>
           <NotebookPen className="size-5" /> Write a note
         </button>
       )}
 
       <aside
         aria-label={`Your note on ${topic.title}`}
-        data-subject={topic.subject}
         inert={!open}
         style={{ "--below": below, "--keyboard": `${keyboard}px` } as React.CSSProperties}
         className={clsx(
-          "fixed z-40 flex flex-col bg-paper transition-transform duration-200 ease-out",
-          "inset-x-0 bottom-(--keyboard) h-[min(62dvh,calc(100dvh-var(--keyboard)-3rem))] shadow-[0_-12px_40px_rgb(0_0_0/0.18)]",
-          "lg:top-(--below) lg:right-0 lg:bottom-0 lg:left-auto lg:h-auto lg:w-[27rem] lg:border-l lg:border-border lg:shadow-none",
+          "fixed z-40 flex flex-col bg-bg-elevated transition-transform duration-200 ease-out",
+          "inset-x-0 bottom-(--keyboard) h-[min(62dvh,calc(100dvh-var(--keyboard)-3rem))] rounded-t-2xl shadow-[0_-12px_40px_rgb(0_0_0/0.18)]",
+          "lg:top-(--below) lg:right-0 lg:bottom-0 lg:left-auto lg:h-auto lg:w-[25rem] lg:rounded-none lg:border-l lg:border-border lg:shadow-none",
           !open && "max-lg:translate-y-[110%] lg:translate-x-[110%]",
         )}
       >
@@ -140,9 +139,9 @@ function Editor({ topic, note, open, onClose }: { topic: NoteTopic; note: NoteDe
 
   return (
     <>
-      <header className="flex items-center gap-3 bg-book py-2.5 pr-2 pl-5 text-book-ink">
+      <header className="flex items-center gap-3 border-b border-border py-2 pr-2 pl-5">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-xl">{topic.title}</h2>
+          <h2 className="truncate text-base">{topic.title}</h2>
           <SaveStatus state={isEmpty(content) ? "idle" : state} onColour />
         </div>
         <CloseButton onClose={onClose} onColour />
@@ -163,7 +162,7 @@ function Editor({ topic, note, open, onClose }: { topic: NoteTopic; note: NoteDe
 
 function CloseButton({ onClose, onColour }: { onClose: () => void; onColour?: boolean }) {
   return (
-    <button onClick={onClose} aria-label="Close the note" title="Close (Esc)" className={clsx("flex size-11 shrink-0 items-center justify-center rounded-lg", onColour ? "hover:bg-black/15" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}>
+    <button onClick={onClose} aria-label="Close the note" title="Close (Esc)" className={clsx("flex size-11 shrink-0 items-center justify-center rounded-lg", onColour ? "hover:bg-bg-hover" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}>
       <X className="size-5" />
     </button>
   );

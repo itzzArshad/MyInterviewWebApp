@@ -19,6 +19,7 @@ import com.academy.revision.RevisionDtos;
 import com.academy.revision.ReviewService;
 import com.academy.user.ActivityService;
 import com.academy.user.AppUser;
+import com.academy.user.AppUserRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,11 +56,12 @@ public class TodayService {
     /**
      * @param completed    the day counts toward the streak
      * @param fullSession  all four steps are done
+     * @param weeklyGoal   days a week promised to train
      * @param week         the last seven days, oldest first
      * @param readyLessons published lessons still to study
      * @param toPrepare    next topic without a lesson
      */
-    public record TodayView(LocalDate date, boolean completed, boolean fullSession, int streak, boolean restDayLeft,
+    public record TodayView(LocalDate date, boolean completed, boolean fullSession, int streak, boolean restDayLeft, int weeklyGoal,
                             List<ActivityService.Day> week, List<Step> steps,
                             RevisionDtos.Stats revision, ContinueItem learn, Drill drill,
                             String explainKey, String explainQuestion, int readyLessons, TopicRef toPrepare) {
@@ -87,13 +89,14 @@ public class TodayService {
     private final ConceptProgressRepository progress;
     private final InterviewAnswerRepository interviewAnswers;
     private final ActivityService activity;
+    private final AppUserRepository users;
     private final CurriculumIndex index;
     private final AppTime time;
 
     public TodayService(ReviewService reviews, InterviewService interview, DashboardService dashboard,
                         QuizQuestionRepository questions, QuizAttemptRepository attempts,
                         ConceptProgressRepository progress, InterviewAnswerRepository interviewAnswers,
-                        ActivityService activity, CurriculumIndex index, AppTime time) {
+                        ActivityService activity, AppUserRepository users, CurriculumIndex index, AppTime time) {
         this.reviews = reviews;
         this.interview = interview;
         this.dashboard = dashboard;
@@ -102,6 +105,7 @@ public class TodayService {
         this.progress = progress;
         this.interviewAnswers = interviewAnswers;
         this.activity = activity;
+        this.users = users;
         this.index = index;
         this.time = time;
     }
@@ -122,17 +126,22 @@ public class TodayService {
 
         List<Step> steps = List.of(
                 new Step("revise", "Revise", "Recall what is due before you forget it.", s.revise(),
-                        stats.dueNow() == 0 ? (stats.reviewedToday() > 0 ? stats.reviewedToday() + " reviewed — all caught up" : "Nothing due today")
+                        stats.dueNow() == 0 ? (stats.reviewedToday() > 0 ? stats.reviewedToday() + " reviewed, all caught up" : "Nothing due today")
                                 : stats.dueNow() + " due · " + stats.reviewedToday() + " reviewed"),
                 new Step("learn", "Learn", "Read one short part of your lesson.", s.learn(),
-                        next == null ? "Every published lesson is complete — add a new one" : next.title()),
+                        next == null ? "Every published lesson is finished, add a new one" : next.title()),
                 new Step("think", "Think", "One drill: find the bug, predict the output, or reason through a scenario.", s.think(),
                         drill == null ? "No drill questions yet" : drill.conceptTitle()),
                 new Step("explain", "Explain", "Answer one interview question out loud, then score yourself.", s.explain(),
                         explainQuestion == null ? "The interview bank is empty" : stripMd(explainQuestion)));
         ActivityService.Streak streak = activity.streak(userId);
-        return new TodayView(time.today(), s.completed(), s.full(), streak.days(), streak.restDayLeft(), week(userId),
+        return new TodayView(time.today(), s.completed(), s.full(), streak.days(), streak.restDayLeft(), user.getWeeklyGoal(), week(userId),
                 steps, stats, next, drill, explainKey, explainQuestion, queue.ready(), queue.toPrepare());
+    }
+
+    @Transactional
+    public void setWeeklyGoal(Long userId, int days) {
+        users.findById(userId).orElseThrow().setWeeklyGoal(days);
     }
 
     private List<ActivityService.Day> week(Long userId) {

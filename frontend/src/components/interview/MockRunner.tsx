@@ -49,7 +49,7 @@ export function MockRunner({ id }: { id: number }) {
   return (
     <>
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight">Mock interview</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Mock interview</h1>
         <div className="flex items-center gap-3 text-sm text-fg-muted">
           Question {index + 1} / {mock.questions.length}
           <button onClick={finish} disabled={finishing} className="rounded-lg border border-border px-2.5 py-1 text-xs hover:bg-bg-hover">
@@ -76,9 +76,9 @@ function Report({ report }: { report: MockReport }) {
       <p className="text-sm text-fg-faint">
         <Link href="/interview" className="hover:text-fg">Interview</Link> / Report
       </p>
-      <h1 className="mt-2 text-3xl md:text-4xl">Mock interview report</h1>
+      <h1 className="mt-2 title">Mock interview report</h1>
       <div className="mt-6 flex items-center gap-5 card p-5">
-        <div className={clsx("text-4xl font-bold tabular-nums", score >= 80 ? "text-success" : score >= 60 ? "text-warning" : "text-danger")}>{score}%</div>
+        <div className={clsx("text-4xl font-semibold tabular-nums", score >= 80 ? "text-success" : score >= 60 ? "text-warning" : "text-danger")}>{score}%</div>
         <div className="text-sm text-fg-muted">
           Average share of key points covered (auto-graded questions count 0 or 100).
           {report.finishedAt && <> Finished {new Date(report.finishedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.</>}

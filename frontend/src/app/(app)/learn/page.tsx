@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import clsx from "clsx";
+import { Bookmark, ChevronDown } from "lucide-react";
 import { serverApi } from "@/lib/server-api";
-import type { PathNode, SubjectNode } from "@/lib/types";
-import { Cover } from "@/components/book/Cover";
-import { Pattern } from "@/components/book/Pattern";
+import type { PathNode } from "@/lib/types";
+import { ProgressBar, StatusIcon } from "@/components/learn/badges";
 
 export const metadata: Metadata = { title: "Learn" };
 
-/** The shelf: one subject at a time, every topic a book. Topics without a lesson are empty outlines you fill in. */
+/** One subject at a time: its chapters in study order, each a plain list of topics. */
 export default async function LearnPage({ searchParams }: { searchParams: Promise<{ subject?: string }> }) {
   const { subject: wanted } = await searchParams;
   const subjects = (await serverApi<PathNode[]>("/learn/tree")).flatMap((p) => p.subjects);
@@ -17,76 +17,53 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
   if (!current) return null;
 
   return (
-    <div className="mx-auto max-w-6xl md:px-8 md:pt-8">
-      <nav aria-label="Subjects" className="grid grid-cols-2 md:grid-cols-4">
+    <div className="mx-auto max-w-3xl px-4 py-5 md:px-6 md:py-14">
+      <h1 className="title">Learn</h1>
+      <nav aria-label="Subjects" className="-mx-4 mt-4 flex overflow-x-auto border-b border-border px-1 [scrollbar-width:none] md:mx-0 md:px-0">
         {subjects.map((s) => (
-          <SubjectTab key={s.slug} subject={s} active={s.slug === current.slug} />
+          <Link
+            key={s.slug}
+            href={`/learn?subject=${s.slug}`}
+            aria-current={s.slug === current.slug ? "page" : undefined}
+            className={clsx("-mb-px border-b-2 px-3 py-2.5 text-sm whitespace-nowrap", s.slug === current.slug ? "border-accent-strong font-medium text-fg" : "border-transparent text-fg-muted hover:text-fg")}
+          >
+            {s.title}
+          </Link>
         ))}
       </nav>
+      <p className="mt-5 text-sm text-fg-muted">{current.completed} of {current.total} topics finished</p>
+      <ProgressBar value={current.total ? (current.completed / current.total) * 100 : 0} className="mt-2.5" />
 
-      <div data-subject={current.slug}>
-        <header className="grid bg-book text-book-ink md:grid-cols-[1fr_20rem]">
-          <div className="px-5 py-8 md:px-10 md:py-12">
-            <h1 className="title">{current.title}</h1>
-            {current.description && <p className="mt-4 max-w-lg text-lg">{current.description}</p>}
-            <p className="mt-6 font-semibold">
-              {current.completed} finished, {current.published - current.completed} ready to read, {current.total - current.published} still to add
-            </p>
-          </div>
-          <Pattern seed={current.slug} family={current.slug} cols={4} rows={3} className="hidden size-full md:block" />
-        </header>
-
-        <div className="space-y-14 px-5 py-10 md:px-0 md:py-14">
-          {current.chapters.map((c, ci) => (
-            <section key={c.slug} id={c.slug} className="scroll-mt-20">
-              <h2 className="mb-5 flex items-baseline gap-3 text-2xl md:text-3xl">
-                <span className="text-book-text tabular-nums">{ci + 1}</span> {c.title}
-              </h2>
-              <ul className="grid grid-cols-2 gap-3 min-[30rem]:grid-cols-3 md:grid-cols-5 md:gap-4 lg:grid-cols-6">
-                {c.concepts.map((n, i) => (
-                  <li key={n.slug}>
-                    <Link href={`/learn/${n.slug}`} className="block transition-transform duration-150 hover:-translate-y-1.5">
-                      <Cover
-                        subject={current.slug}
-                        chapter={c.slug}
-                        slug={n.slug}
-                        title={n.title}
-                        label={`${ci + 1}.${i + 1}`}
-                        written={n.published}
-                        done={n.progress === "COMPLETED"}
-                        reading={n.progress === "IN_PROGRESS"}
-                        bookmarked={n.bookmarked}
-                      />
-                      {n.published && (
-                        <span className="mt-2 block text-sm text-fg-muted">
-                          {n.quizzed ? `Quiz ${n.mastery}%` : `${n.minutes} min`}
+      <div className="mt-3">
+        {current.chapters.map((c, ci) => {
+          const done = c.concepts.filter((n) => n.progress === "COMPLETED").length;
+          return (
+            <details key={c.slug} id={c.slug} open={ci === 0 || c.concepts.some((n) => n.published)} className="group scroll-mt-20">
+              <summary className="flex min-h-14 items-end gap-2 pb-2.5 text-[0.8125rem] font-medium text-fg-muted hover:text-fg">
+                <h3 className="flex-1">{c.title}</h3>
+                <span className="font-normal">{done} of {c.concepts.length}</span>
+                <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="card overflow-hidden">
+                {c.concepts.map((n) => (
+                  <li key={n.slug} className="group/row">
+                    <Link href={`/learn/${n.slug}`} className="flex items-center gap-3.5 pl-4 hover:bg-bg-hover">
+                      <StatusIcon status={n.progress} published={n.published} />
+                      <span className="flex min-h-13 min-w-0 flex-1 items-center gap-3 border-b border-border py-2 pr-4 group-last/row:border-b-0">
+                        <span className={clsx("min-w-0 flex-1", !n.published && "text-fg-muted")}>{n.title}</span>
+                        {n.bookmarked && <Bookmark className="size-4 shrink-0 fill-current text-accent" aria-label="Bookmarked" />}
+                        <span className="shrink-0 text-sm text-fg-muted">
+                          {!n.published ? "Add lesson" : n.progress === "COMPLETED" ? "Finished" : n.progress === "IN_PROGRESS" ? "In progress" : `${n.minutes} min`}
                         </span>
-                      )}
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
-            </section>
-          ))}
-        </div>
+            </details>
+          );
+        })}
       </div>
     </div>
-  );
-}
-
-function SubjectTab({ subject: s, active }: { subject: SubjectNode; active: boolean }) {
-  return (
-    <Link
-      href={`/learn?subject=${s.slug}`}
-      data-subject={s.slug}
-      aria-current={active ? "page" : undefined}
-      className={clsx(
-        "flex min-w-0 items-center gap-2.5 px-4 py-3 text-sm font-bold md:py-3.5 md:text-base transition-colors md:px-5",
-        active ? "bg-book text-book-ink" : "bg-bg-subtle text-fg-muted hover:bg-bg-hover hover:text-fg",
-      )}
-    >
-      {!active && <span className="size-3 shrink-0 bg-book" />}
-      <span className="min-w-0 leading-tight">{s.title}</span>
-    </Link>
   );
 }

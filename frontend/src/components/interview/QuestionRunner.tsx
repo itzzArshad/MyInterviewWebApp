@@ -173,7 +173,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
           )}
 
           <div className="card p-5">
-            <p className="mb-2 text-sm font-bold">Model answer</p>
+            <p className="mb-2 text-sm font-semibold">Model answer</p>
             <InlineMarkdown>{question.modelAnswer}</InlineMarkdown>
           </div>
 
@@ -203,7 +203,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
 
           {question.followUps.length > 0 && (
             <div className="card p-5">
-              <p className="text-sm font-bold">Follow-up from the interviewer</p>
+              <p className="text-sm font-semibold">Follow-up from the interviewer</p>
               <InlineMarkdown className="mt-2 font-medium">{question.followUps[0].question}</InlineMarkdown>
               {!followRevealed ? (
                 <button onClick={() => setFollowRevealed(true)} className="mt-3 text-sm text-accent underline-offset-2 hover:underline">

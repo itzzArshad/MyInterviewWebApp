@@ -18,10 +18,10 @@ export function DifficultyBadge({ value, className }: { value: Difficulty; class
 }
 
 export function StatusIcon({ status, published }: { status: ProgressStatus; published: boolean }) {
-  if (!published) return <CircleDashed className="size-4 shrink-0 text-fg-faint/60" aria-label="Planned" />;
-  if (status === "COMPLETED") return <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="Completed" />;
-  if (status === "IN_PROGRESS") return <CircleDot className="size-4 shrink-0 text-accent" aria-label="In progress" />;
-  return <Circle className="size-4 shrink-0 text-fg-faint" aria-label="Not started" />;
+  if (!published) return <CircleDashed className="size-[1.125rem] shrink-0 text-fg-faint/60" aria-label="Planned" />;
+  if (status === "COMPLETED") return <CheckCircle2 className="size-[1.125rem] shrink-0 text-success" aria-label="Completed" />;
+  if (status === "IN_PROGRESS") return <CircleDot className="size-[1.125rem] shrink-0 text-accent" aria-label="In progress" />;
+  return <Circle className="size-[1.125rem] shrink-0 text-fg-faint" aria-label="Not started" />;
 }
 
 export function MasteryPill({ value }: { value: number }) {
@@ -31,8 +31,8 @@ export function MasteryPill({ value }: { value: number }) {
 
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
-    <div className={clsx("h-2.5 overflow-hidden bg-bg-hover", className)}>
-      <div className="h-full bg-[var(--book,var(--fg))] transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    <div className={clsx("h-[3px] overflow-hidden rounded-full bg-track", className)}>
+      <div className="h-full rounded-full bg-accent-strong transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
     </div>
   );
 }

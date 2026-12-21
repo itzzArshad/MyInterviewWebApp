@@ -188,7 +188,7 @@ export function ReviewSession({ limit = 20, onDone }: { limit?: number; onDone?:
             {card.answer && <p className="text-sm"><span className="text-fg-faint">Answer: </span><strong>{card.answer}</strong></p>}
             {card.keyPoints.length > 0 && (
               <div>
-                <p className="mb-1.5 text-sm font-bold">Did you cover</p>
+                <p className="mb-1.5 text-sm font-semibold">Did you cover</p>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   {card.keyPoints.map((k, idx) => <li key={idx}><InlineMarkdown>{k}</InlineMarkdown></li>)}
                 </ul>
@@ -196,7 +196,7 @@ export function ReviewSession({ limit = 20, onDone }: { limit?: number; onDone?:
             )}
             {card.explanation && (
               <details open={card.type !== "EXPLAIN"} className="rounded-lg bg-bg-subtle p-3 text-sm">
-                <summary className="cursor-pointer text-sm font-bold">
+                <summary className="cursor-pointer text-sm font-semibold">
                   {card.type === "EXPLAIN" ? "Revision notes" : "Explanation"}
                 </summary>
                 <InlineMarkdown className="mt-2">{card.explanation}</InlineMarkdown>

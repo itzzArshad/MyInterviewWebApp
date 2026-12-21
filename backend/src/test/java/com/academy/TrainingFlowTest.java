@@ -61,6 +61,19 @@ class TrainingFlowTest {
         return json.readTree(mvc.perform(req).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
     }
 
+    @Test
+    void weeklyPromiseIsFiveDaysUntilYouChangeIt() throws Exception {
+        assertThat(get("/api/today").get("weeklyGoal").asInt()).isEqualTo(5);
+        mvc.perform(put("/api/today/goal").cookie(auth).contentType(MediaType.APPLICATION_JSON).content("{\"days\":3}"))
+                .andExpect(status().isNoContent());
+        assertThat(get("/api/today").get("weeklyGoal").asInt()).isEqualTo(3);
+        for (int bad : new int[]{0, 8}) {
+            mvc.perform(put("/api/today/goal").cookie(auth).contentType(MediaType.APPLICATION_JSON).content("{\"days\":" + bad + "}"))
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(get("/api/today").get("weeklyGoal").asInt()).isEqualTo(3);
+    }
+
     /** Takes the jdk-jre-jvm quiz, answering q1 wrong and everything else right. */
     private void takeQuizWithOneMistake() throws Exception {
         Long conceptId = concepts.findBySlug("jdk-jre-jvm").orElseThrow().getId();

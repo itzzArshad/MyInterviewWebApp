@@ -1,11 +1,11 @@
 import {
   BookOpen,
-  CalendarCheck,
   GitBranch,
   LayoutDashboard,
   NotebookPen,
-  RotateCcw,
-  Target,
+  RefreshCw,
+  Sun,
+  Mic,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,7 +26,7 @@ export const NAV: NavItem[] = [
     key: "today",
     label: "Today",
     href: "/today",
-    icon: CalendarCheck,
+    icon: Sun,
     available: true,
     phase: 5,
     description: "Your daily training session: revise, learn, think, explain.",
@@ -60,7 +60,7 @@ export const NAV: NavItem[] = [
     key: "revision",
     label: "Revise",
     href: "/revision",
-    icon: RotateCcw,
+    icon: RefreshCw,
     available: true,
     phase: 5,
     description: "Spaced repetition of what you studied and what you got wrong — review it right before you forget it.",
@@ -69,7 +69,7 @@ export const NAV: NavItem[] = [
     key: "interview",
     label: "Interview",
     href: "/interview",
-    icon: Target,
+    icon: Mic,
     available: true,
     phase: 5,
     description: "Explain answers out loud, run timed mock interviews, and track readiness per area.",
@@ -95,5 +95,5 @@ export const NAV: NavItem[] = [
   },
 ];
 
-/** The five places you go every day: the top bar on a computer, the tab bar on a phone. */
+/** The places you go every day: the tab bar on a phone. Progress and Settings are behind your name. */
 export const MAIN_NAV = ["today", "learn", "notes", "revision", "interview"].map((k) => NAV.find((n) => n.key === k)!);

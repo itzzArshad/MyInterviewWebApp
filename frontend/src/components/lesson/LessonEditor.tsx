@@ -132,7 +132,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
           <Link href={`/learn/${source.slug}`} className="text-sm text-fg-faint hover:text-fg">
             ← {source.title}
           </Link>
-          <h1 className="mt-1 text-3xl md:text-4xl">{source.published ? "Edit lesson" : "Add lesson"}</h1>
+          <h1 className="mt-1 title">{source.published ? "Edit lesson" : "Add lesson"}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {source.published && (
@@ -211,7 +211,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={clsx("rounded-lg px-3 py-1.5 text-sm capitalize", tab === t ? "bg-fg text-bg" : "text-fg-muted hover:bg-bg-hover")}
+            className={clsx("rounded-lg px-3 py-1.5 text-sm capitalize", tab === t ? "bg-accent-strong text-on-strong" : "text-fg-muted hover:bg-bg-hover")}
           >
             {t}
           </button>

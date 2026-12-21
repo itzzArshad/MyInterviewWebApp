@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
 
-const ORDER = ["light", "dark", "system"] as const;
+const ORDER = ["dark", "light", "system"] as const;
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const current = (mounted ? theme : "system") as (typeof ORDER)[number];
+  const current = (mounted ? theme : "dark") as (typeof ORDER)[number];
   const Icon = current === "light" ? Sun : current === "dark" ? Moon : Monitor;
   const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
 

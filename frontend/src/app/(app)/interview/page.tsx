@@ -14,35 +14,35 @@ export default async function InterviewPage() {
   bank.forEach((b) => bySubject.set(b.subjectTitle, [...(bySubject.get(b.subjectTitle) ?? []), b]));
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 md:px-8 md:py-14">
+    <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">
       <h1 className="title">Interview</h1>
-      <p className="mt-3 max-w-prose text-lg text-fg-muted">Say it out loud until it sounds like you have done it in production.</p>
+      <p className="mt-1 max-w-prose text-fg-muted">Say it out loud until it sounds like you have done it in production.</p>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <Link href="/interview/explain" data-subject="backend" className="group flex min-h-64 flex-col bg-book p-6 text-book-ink md:p-8">
-          <h2 className="text-4xl">Explain one answer</h2>
-          <p className="mt-3 max-w-sm">Answer out loud, compare with the model answer, and tick the points you covered.</p>
-          <span className="mt-auto flex items-center gap-2 pt-6 text-lg font-bold underline-offset-4 group-hover:underline"><Mic className="size-5" /> Start talking</span>
-        </Link>
-        <div data-subject="system-design" className="flex min-h-64 flex-col bg-book p-6 text-book-ink md:p-8">
-          <h2 className="text-4xl">Mock interview</h2>
-          <p className="mt-3 max-w-sm">About six timed questions across Java, Spring, backend, debugging and design, then a report card.</p>
-          <div className="mt-auto pt-6"><StartMockButton disabled={hub.bankSize === 0} /></div>
+      <div className="mt-6 grid gap-3 md:grid-cols-2">
+        <div className="card flex flex-col items-start p-6">
+          <h2 className="text-lg">Explain one answer</h2>
+          <p className="mt-1.5 max-w-sm text-sm text-fg-muted">Answer out loud, compare with the model answer, and tick the points you covered.</p>
+          <Link href="/interview/explain" className="btn-primary mt-5"><Mic className="size-5" /> Start talking</Link>
+        </div>
+        <div className="card flex flex-col items-start p-6">
+          <h2 className="text-lg">Mock interview</h2>
+          <p className="mt-1.5 max-w-sm text-sm text-fg-muted">About six timed questions across Java, Spring, backend, debugging and design, then a report card.</p>
+          <div className="mt-5"><StartMockButton disabled={hub.bankSize === 0} /></div>
         </div>
       </div>
 
       {/* Readiness */}
-      <section className="mt-16">
+      <section className="mt-10">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-3xl">Readiness</h2>
-          <span className="text-5xl font-extrabold tracking-tighter tabular-nums">{hub.readiness.overallPct}%</span>
+          <h2 className="text-lg">Readiness</h2>
+          <span className="text-3xl font-semibold tabular-nums">{hub.readiness.overallPct}%</span>
         </div>
         <p className="mt-1.5 text-fg-muted">40% lessons finished, 30% recall from revision, 30% how well you explained in the last 60 days.</p>
         <ul className="mt-6 grid gap-x-12 gap-y-7 md:grid-cols-2">
           {hub.readiness.areas.map((a) => (
-            <li key={a.subjectSlug} data-subject={a.subjectSlug}>
-              <div className="flex items-baseline justify-between text-lg">
-                <span className="font-bold">{a.subjectTitle}</span>
+            <li key={a.subjectSlug}>
+              <div className="flex items-baseline justify-between">
+                <span className="font-semibold">{a.subjectTitle}</span>
                 <span className="font-semibold tabular-nums">{a.readinessPct}%</span>
               </div>
               <ProgressBar value={a.readinessPct} className="mt-1.5" />
@@ -59,8 +59,8 @@ export default async function InterviewPage() {
 
       {/* Recent mocks */}
       {hub.recentMocks.length > 0 && (
-        <section className="mt-16">
-          <h2 className="mb-4 text-3xl">Recent mock interviews</h2>
+        <section className="mt-10">
+          <h2 className="mb-3 text-lg">Recent mock interviews</h2>
           <ul className="card divide-y divide-border overflow-hidden">
             {hub.recentMocks.map((m) => (
               <li key={m.id}>
@@ -75,14 +75,14 @@ export default async function InterviewPage() {
       )}
 
       {/* Bank */}
-      <section className="mt-16">
-        <h2 className="text-3xl">{hub.bankSize} questions you could be asked</h2>
+      <section className="mt-10">
+        <h2 className="text-lg">{hub.bankSize} questions you could be asked</h2>
         <p className="mt-1.5 mb-6 text-fg-muted">They come from the interview section of your lessons.</p>
         {bank.length === 0 && <p className="text-sm text-fg-faint">Empty — write a lesson first.</p>}
         <div className="space-y-6">
           {[...bySubject.entries()].map(([subject, items]) => (
             <div key={subject}>
-              <h3 className="mb-2 font-bold">{subject}</h3>
+              <h3 className="mb-2 font-semibold">{subject}</h3>
               <ul className="card divide-y divide-border overflow-hidden">
                 {items.map((b) => (
                   <li key={b.key}>

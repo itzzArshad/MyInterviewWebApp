@@ -8,7 +8,6 @@ import { ChevronRight, Folder, FolderOpen, FolderPlus, Loader2, MoreHorizontal, 
 import { api } from "@/lib/api";
 import type { NoteSummary, NoteTree, PathNode } from "@/lib/types";
 import { buildTree, type FolderNode } from "./folders";
-import { Pattern } from "@/components/book/Pattern";
 import { FolderPicker } from "./FolderPicker";
 
 type View = { folder: number | null; filter: string | null; tag: string | null; subject: string | null; q: string };
@@ -133,7 +132,7 @@ export function NotesLibrary() {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div>
           <h1 className="title">Notes</h1>
-          <p className="mt-3 max-w-prose text-lg text-fg-muted">What you understood, in your own words.</p>
+          <p className="mt-1 max-w-prose text-fg-muted">What you understood, in your own words.</p>
         </div>
         <Link href={newHref} className="btn-primary"><NotebookPen className="size-5" /> Write a note</Link>
       </div>
@@ -151,7 +150,7 @@ export function NotesLibrary() {
             <SideItem label="All notes" count={tree.total} active={!view.folder && !view.filter && !view.tag && !view.subject} onClick={() => go(clear)} />
             {tree.pinned > 0 && <SideItem label="Pinned" count={tree.pinned} active={view.filter === "pinned"} onClick={() => go({ ...clear, filter: "pinned" })} />}
             {subjects.map((s) => (
-              <SideItem key={s.slug} label={s.title} subject={s.slug} active={view.subject === s.slug} onClick={() => go({ ...clear, subject: s.slug })} />
+              <SideItem key={s.slug} label={s.title} active={view.subject === s.slug} onClick={() => go({ ...clear, subject: s.slug })} />
             ))}
           </nav>
 
@@ -176,7 +175,7 @@ export function NotesLibrary() {
             <div className="mt-4 flex flex-wrap gap-1.5 px-2.5">
               {tree.tags.map((t) => (
                 <button key={t.tag} onClick={() => go({ ...clear, tag: view.tag === t.tag ? null : t.tag })} aria-pressed={view.tag === t.tag}
-                  className={clsx("rounded px-1.5 py-0.5 text-sm", view.tag === t.tag ? "bg-fg text-bg" : "bg-bg-hover text-fg-muted hover:text-fg")}>
+                  className={clsx("rounded px-1.5 py-0.5 text-sm", view.tag === t.tag ? "bg-accent-strong text-on-strong" : "bg-bg-hover text-fg-muted hover:text-fg")}>
                   #{t.tag}
                 </button>
               ))}
@@ -186,7 +185,7 @@ export function NotesLibrary() {
 
         {/* ------------------------------------------------ notes */}
         <section className="min-w-0">
-          {heading && <h2 className="mb-5 text-3xl">{heading}</h2>}
+          {heading && <h2 className="mb-4 text-xl">{heading}</h2>}
           {currentFolder && currentFolder.children.length > 0 && !view.q && (
             <div className="mb-6 flex flex-wrap gap-2">
               {currentFolder.children.map((c) => (
@@ -196,8 +195,8 @@ export function NotesLibrary() {
           )}
 
           {shown.length === 0 && (
-            <div className="border-t-4 border-fg pt-5">
-              <p className="text-xl font-bold">{view.q ? "Nothing you wrote matches that" : tree.total === 0 ? "Your notebook is empty" : "Nothing here yet"}</p>
+            <div className="card p-6">
+              <p className="font-semibold">{view.q ? "Nothing you wrote matches that" : tree.total === 0 ? "Your notebook is empty" : "Nothing here yet"}</p>
               <p className="mt-1.5 max-w-prose text-fg-muted">
                 {view.q ? "Try one word from the note." : "Open a lesson and press Write a note. Two honest sentences are enough: you can add to them each time you come back."}
               </p>
@@ -207,19 +206,18 @@ export function NotesLibrary() {
 
           <div className="space-y-10">
             {groups.map((g) => (
-              <div key={g.key} data-subject={g.subject}>
-                {groups.length > 1 && <h3 className="mb-4 text-xl font-bold text-book-text">{g.title}</h3>}
-                <ul className="grid gap-5 sm:grid-cols-2">
+              <div key={g.key}>
+                {groups.length > 1 && <h3 className="mb-3 font-semibold">{g.title}</h3>}
+                <ul className="grid gap-3 sm:grid-cols-2">
                   {g.notes.map((n) => (
                     <li key={n.id}>
-                      <Link href={`/notes/${n.id}`} className="flex h-full min-h-52 flex-col bg-paper transition-transform duration-150 hover:-translate-y-1">
-                        <span className="block bg-book"><Pattern seed={n.conceptSlug ?? n.title} family={place(n)?.chapter ?? "other"} cols={8} rows={1} className="block w-full" /></span>
-                        {place(n) && <span className="px-5 pt-4 text-sm font-semibold text-book-text">{place(n)!.chapterTitle}</span>}
-                        <span className="flex items-start gap-2 px-5 pt-1.5 text-2xl leading-[1.1] font-extrabold tracking-tight [font-stretch:88%]">
+                      <Link href={`/notes/${n.id}`} className="card flex h-full min-h-36 flex-col p-5 transition-colors hover:border-accent">
+                        {place(n) && <span className="text-sm text-fg-muted">{place(n)!.chapterTitle}</span>}
+                        <span className="flex items-start gap-2 mt-0.5 text-lg leading-snug font-semibold">
                           <span className="min-w-0 flex-1">{n.title}</span>
                           {n.pinned && <Pin className="size-4 shrink-0 fill-current" aria-label="Pinned" />}
                         </span>
-                        {n.summary ? <span className="note-text mx-5 mt-2.5 mb-5 line-clamp-4">{n.summary}</span> : <span className="px-5 pt-2.5 pb-5 text-fg-muted">No line to remember yet</span>}
+                        {n.summary ? <span className="mt-2 line-clamp-4 leading-relaxed text-fg-muted">{n.summary}</span> : <span className="mt-2 text-fg-muted">No line to remember yet</span>}
                       </Link>
                     </li>
                   ))}
@@ -272,11 +270,10 @@ function pathIds(f: FolderNode | undefined, byId: Map<number, FolderNode>): Set<
   return out;
 }
 
-function SideItem({ label, count, active, subject, onClick }: { label: string; count?: number; active: boolean; subject?: string; onClick: () => void }) {
+function SideItem({ label, count, active, onClick }: { label: string; count?: number; active: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} data-subject={subject} aria-pressed={active}
-      className={clsx("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left", active ? "bg-fg font-semibold text-bg" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}>
-      {subject && <span className="size-3 shrink-0 bg-book" />}
+    <button onClick={onClick} aria-pressed={active}
+      className={clsx("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left", active ? "bg-bg-hover font-medium text-fg" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}>
       <span className="flex-1 truncate">{label}</span>
       {count !== undefined && <span className="text-sm tabular-nums opacity-75">{count}</span>}
     </button>

@@ -46,18 +46,18 @@ export function ReminderCard() {
 
   if (saved && !editing) {
     return (
-      <p className="flex items-center gap-2 text-fg-muted">
-        <BellRing className="size-4" /> Your training time is {saved}
-        <button onClick={() => setEditing(true)} className="text-fg underline underline-offset-4">Change</button>
-      </p>
+      <section className="card flex items-center gap-3 p-5">
+        <BellRing className="size-4 text-fg-muted" /> <span className="flex-1">Daily reminder at {saved}</span>
+        <button onClick={() => setEditing(true)} className="btn-secondary btn-sm">Change</button>
+      </section>
     );
   }
 
   return (
-    <section className="border-t-4 border-fg pt-5">
-      <h2 className="text-3xl">Pick one time, every day</h2>
-      <p className="mt-2 max-w-prose text-fg-muted">
-        Attach it to something you already do, like right after dinner. This adds a daily alert to your calendar that opens a 5 minute session.
+    <section className="card p-5">
+      <h2>Daily reminder</h2>
+      <p className="mt-1 max-w-prose text-sm text-fg-muted">
+        Pick a time right after something you already do, like dinner. This adds a daily alert to your calendar that opens a 5 minute session.
         {saved && " Delete the old event from your calendar after changing the time."}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">

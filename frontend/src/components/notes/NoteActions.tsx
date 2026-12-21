@@ -41,7 +41,7 @@ export function NoteActions({ note, folders }: { note: NoteDetail; folders: Note
       <button onClick={remove} disabled={deleting} aria-label="Delete this note" title="Delete this note" className={icon}>
         {deleting ? <Loader2 className="size-5 animate-spin" /> : <Trash2 className="size-5" />}
       </button>
-      <Link href={`/notes/${note.id}/edit`} className="btn-primary ml-2"><Pencil className="size-4" /> Add to it</Link>
+      <Link href={`/notes/${note.id}/edit`} className="btn-primary btn-sm ml-1"><Pencil className="size-4" /> Add to it</Link>
 
       {moving && (
         <FolderPicker

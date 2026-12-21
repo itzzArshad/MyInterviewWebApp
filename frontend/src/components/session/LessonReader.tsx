@@ -25,7 +25,7 @@ export function LessonReader({ slug, title, subject, parts, startAt, questionCou
   const part = parts[i];
 
   return (
-    <div data-subject={subject}>
+    <div>
       <FocusHeader exitHref={`/learn/${slug}`} done={i} total={parts.length} label={part ? title : "Quiz"} />
       <NoteDock topic={{ slug, title, subject }} active={!!part} below="3.5rem">
       <main className="safe-bottom mx-auto max-w-3xl px-5 pt-6 pb-16 md:px-8 md:pt-10">
@@ -33,7 +33,7 @@ export function LessonReader({ slug, title, subject, parts, startAt, questionCou
           <PartStep key={i} slug={slug} part={part} onDone={() => setI(i + 1)} />
         ) : questionCount > 0 ? (
           <>
-            <h1 className="mb-6 text-4xl leading-none md:text-5xl">Quiz: {title}</h1>
+            <h1 className="title mb-5">Quiz: {title}</h1>
             <Quiz conceptSlug={slug} questionCount={questionCount} lastQuiz={lastQuiz} codeHtml={codeHtml} completeLesson />
           </>
         ) : (

@@ -39,3 +39,13 @@ export const isEmptyPlan = (p: SessionPlan) => p.cards + p.parts === 0 && !p.dri
 
 export const MILESTONES = [3, 7, 14, 30, 60, 100, 200, 365];
 export const nextMilestone = (streak: number) => MILESTONES.find((m) => m > streak) ?? streak + 100;
+
+export const DEFAULT_GOAL = 5;
+
+/** Days trained since Monday, and the days that can still count (today too, if it does not yet). */
+export function trainedThisWeek({ week }: Pick<TodayView, "week">) {
+  const today = week[week.length - 1];
+  const weekday = (new Date(today.date + "T00:00").getDay() + 6) % 7; // Monday = 0
+  const done = week.slice(-(weekday + 1)).filter((d) => d.completed).length;
+  return { done, daysLeft: 6 - weekday + (today.completed ? 0 : 1) };
+}

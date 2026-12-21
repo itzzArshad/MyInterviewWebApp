@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
-import { nextMilestone } from "@/lib/session";
+import { DEFAULT_GOAL, nextMilestone, trainedThisWeek } from "@/lib/session";
 import type { InterviewQuestion, PracticeResult, TodayView } from "@/lib/types";
 import { Quiz } from "@/components/learn/Quiz";
 import { ReviewSession } from "@/components/revision/ReviewSession";
@@ -12,6 +12,8 @@ import { QuestionRunner } from "@/components/interview/QuestionRunner";
 import { NoteDock } from "@/components/notes/NoteDock";
 import { Drill } from "./Drill";
 import { FocusHeader } from "./FocusHeader";
+import { Break, FocusTimer } from "./FocusTimer";
+import { LaterButton, LaterCard } from "./Later";
 import { PartStep, type PartContent } from "./PartStep";
 import { WeekStrip } from "./WeekStrip";
 
@@ -23,7 +25,7 @@ export type SessionStep =
   | { kind: "explain"; question: InterviewQuestion };
 
 /** Walks through today's session one screen at a time, so there is never a decision about what to do next. */
-export function SessionRunner({ steps: planned }: { steps: SessionStep[] }) {
+export function SessionRunner({ steps: planned, minutes }: { steps: SessionStep[]; minutes: number }) {
   // Fixed for the whole session: a server refresh (after a quiz, say) must not move the steps around.
   const [steps] = useState(planned);
   const [i, setI] = useState(0);
@@ -71,8 +73,10 @@ export function SessionRunner({ steps: planned }: { steps: SessionStep[] }) {
   );
 
   return (
-    <div data-subject={lesson?.subject}>
-      <FocusHeader exitHref="/today" done={i} total={steps.length} label={step?.kind === "part" ? step.lessonTitle : step ? `${i + 1} of ${steps.length}` : "Done"} />
+    <div>
+      <FocusHeader exitHref="/today" done={i} total={steps.length} label={step?.kind === "part" ? step.lessonTitle : step ? `${i + 1} of ${steps.length}` : "Done"}>
+        {step ? <><FocusTimer minutes={minutes} /><LaterButton /></> : undefined}
+      </FocusHeader>
       {lesson ? (
         <NoteDock topic={{ slug: lesson.slug, title: lesson.lessonTitle, subject: lesson.subject }} active={step?.kind === "part"} below="3.5rem">{content}</NoteDock>
       ) : content}
@@ -83,8 +87,8 @@ export function SessionRunner({ steps: planned }: { steps: SessionStep[] }) {
 function StepTitle({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-6">
-      <h1 className="text-4xl leading-none md:text-5xl">{title}</h1>
-      <p className="mt-3 max-w-prose text-fg-muted">{text}</p>
+      <h1 className="title">{title}</h1>
+      <p className="mt-1 max-w-prose text-fg-muted">{text}</p>
     </div>
   );
 }
@@ -108,19 +112,22 @@ function Finished() {
   if (!today) return <Loader2 className="mx-auto mt-24 size-6 animate-spin text-fg-muted" />;
 
   const goal = nextMilestone(today.streak);
+  const week = trainedThisWeek(today);
+  const promised = today.weeklyGoal ?? DEFAULT_GOAL;
   return (
     <div className="mx-auto max-w-md pt-6">
       <h1 className="title">
-        {today.completed ? `${today.streak} day${today.streak === 1 ? "" : "s"}` : "Good work"}
+        {!today.completed ? "Good work" : week.done >= promised ? "Promise kept this week" : `Day ${week.done} of ${promised} this week`}
       </h1>
       <p className="mt-2 text-fg-muted">
         {!today.completed
           ? "Do one more activity and today counts toward your streak."
           : today.fullSession
             ? "Full session: you revised, learned, solved and explained. You are done for today."
-            : `Today counts. ${goal - today.streak} more to reach ${goal} days.`}
+            : `Today counts: ${today.streak} day${today.streak === 1 ? "" : "s"} in a row, ${goal - today.streak} more to reach ${goal}.`}
       </p>
-      <div className="mt-10"><WeekStrip week={today.week} /></div>
+      <div className="mt-7"><WeekStrip week={today.week} /></div>
+      <div className="mt-7 grid gap-3"><Break /><LaterCard /></div>
       {today.learn && (
         <p className="mt-6 text-sm text-fg-muted">
           Next up: <strong className="text-fg">{today.learn.title}</strong>

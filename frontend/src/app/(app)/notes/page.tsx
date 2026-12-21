@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Notes" };
 
 export default function NotesPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 md:px-8 md:py-14">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">
       <Suspense>
         <NotesLibrary />
       </Suspense>

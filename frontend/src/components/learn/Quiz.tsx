@@ -107,7 +107,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml, completeL
         <div className="flex items-center gap-3">
           <Trophy className={clsx("size-8", f.pct >= 80 ? "text-success" : f.pct >= 50 ? "text-warning" : "text-danger")} />
           <div>
-            <p className="text-2xl font-bold tabular-nums">
+            <p className="text-2xl font-semibold tabular-nums">
               {f.score}/{f.total} <span className="text-base font-medium text-fg-muted">({f.pct}%)</span>
             </p>
             <p className="text-sm text-fg-muted">Concept mastery is now <strong className="text-fg">{f.mastery}%</strong></p>
@@ -326,7 +326,7 @@ export function QuestionCard({
       {/* Self-graded: reveal model answer, then rate yourself */}
       {q.selfGraded && !answered && revealed && (
         <div className="mt-5 rounded-lg border border-border bg-bg-subtle p-4">
-          <p className="mb-2 text-sm font-bold">Model answer</p>
+          <p className="mb-2 text-sm font-semibold">Model answer</p>
           <InlineMarkdown>{q.modelAnswer ?? ""}</InlineMarkdown>
           <p className="mt-4 text-sm font-medium">Did your answer cover the key points?</p>
           <div className="mt-2 flex gap-2">

@@ -24,7 +24,7 @@ export function CompleteLesson({ slug, title }: { slug: string; title: string })
 
   return (
     <div className="card p-6">
-      <h1 className="text-2xl font-bold">You read all of {title}</h1>
+      <h1 className="text-2xl font-semibold">You read all of {title}</h1>
       <p className="mt-1 text-fg-muted">This lesson has no quiz. Mark it complete to move on to the next one.</p>
       <button onClick={complete} disabled={busy} className="btn-primary mt-5">
         {busy && <Loader2 className="size-4 animate-spin" />} Mark complete

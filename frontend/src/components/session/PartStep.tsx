@@ -53,14 +53,14 @@ export function PartStep({
       <p className="text-fg-muted">
         Part {part.number} of {part.total}, about {part.minutes} min
       </p>
-      <h1 ref={top} tabIndex={-1} className="mt-2 mb-8 text-4xl leading-none outline-none md:text-5xl">
+      <h1 ref={top} tabIndex={-1} className="title mt-1 mb-7 outline-none">
         {part.title}
       </h1>
       <div className="part-body">{part.body}</div>
 
-      <section className="mt-14 border-t-4 border-fg pt-5">
-        <h2 className="text-2xl">Now say it without looking</h2>
-        <p className="mt-1.5 max-w-prose text-fg-muted">
+      <section className="mt-12 border-t border-border pt-7">
+        <h2 className="text-lg">Now say it without looking</h2>
+        <p className="mt-1 max-w-prose text-fg-muted">
           Explain this part out loud in two sentences, as if a teammate asked. Then write down the bit you want to keep.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">

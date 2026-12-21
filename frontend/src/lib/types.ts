@@ -419,6 +419,8 @@ export interface TodayView {
   streak: number;
   restDayLeft: boolean;
   week: { date: string; completed: boolean }[];
+  /** Days per week you promised to train. Missing while the server is older than the site. */
+  weeklyGoal?: number;
   steps: TodayStep[];
   revision: RevisionStats;
   learn: ContinueItem | null;

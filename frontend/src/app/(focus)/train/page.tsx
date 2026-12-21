@@ -6,7 +6,7 @@ import { serverApi } from "@/lib/server-api";
 import { parseLength, planSession } from "@/lib/session";
 import type { ConceptDetail, InterviewQuestion, TodayView } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Training" };
+export const metadata: Metadata = { title: "Focus session" };
 
 export default async function TrainPage({ searchParams }: { searchParams: Promise<{ len?: string; only?: string }> }) {
   const { len, only } = await searchParams;
@@ -42,7 +42,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Promis
   if (steps.length === 0) {
     return (
       <main className="mx-auto max-w-md px-5 py-24 text-center">
-        <h1 className="text-2xl font-bold">Nothing left to train on today</h1>
+        <h1 className="title">Nothing left to train on today</h1>
         <p className="mt-2 text-fg-muted">You have finished every lesson and no cards are due. Add the next lesson to keep going.</p>
         <div className="mt-6 grid gap-3">
           {today.toPrepare && <Link href={`/learn/${today.toPrepare.slug}`} className="btn-primary">Add: {today.toPrepare.title}</Link>}
@@ -51,5 +51,5 @@ export default async function TrainPage({ searchParams }: { searchParams: Promis
       </main>
     );
   }
-  return <SessionRunner steps={steps} />;
+  return <SessionRunner steps={steps} minutes={only === "drill" ? 5 : parseLength(len)} />;
 }
