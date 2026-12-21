@@ -79,12 +79,17 @@ class LessonAuthoringFlowTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         String prompt = p.get("prompt").asText();
         assertThat(p.get("kind").asText()).isEqualTo("CONCEPT");
-        assertThat(prompt).contains("TOPIC: Virtual threads").contains("Core Java").contains("## 6. Internal working")
-                .contains("~~~quiz").doesNotContain("{{");
+        assertThat(prompt).contains("TOPIC: Virtual threads").contains("Core Java").contains("## 3. How it works inside")
+                .contains("five backticks").contains("## 9. Quiz").contains("~~~quiz").doesNotContain("{{");
+        // the chat is told what the course covers before and after, so it does not teach other topics
+        int before = prompt.indexOf("Topics that come BEFORE this one"), after = prompt.indexOf("Topics that come LATER, each");
+        assertThat(prompt.substring(before, after)).contains("ExecutorService and thread pools").contains("HashMap internal implementation")
+                .doesNotContain("Garbage collection").doesNotContain("Virtual threads");
+        assertThat(prompt.substring(after)).contains("Garbage collection").contains("Spring & Spring Boot (the whole subject)");
 
         String lld = json.readTree(mvc.perform(get("/api/lessons/lld-parking-lot/prompt").cookie(auth))
                 .andReturn().getResponse().getContentAsString()).get("prompt").asText();
-        assertThat(lld).contains("classDiagram").contains("## 7. Java implementation");
+        assertThat(lld).contains("classDiagram").contains("## 6. Java implementation").contains("Core Java (the whole subject)");
     }
 
     @Test

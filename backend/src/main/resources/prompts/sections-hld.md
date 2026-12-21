@@ -1,13 +1,10 @@
-## 1. Problem statement and scope  → what we are designing, what is in and out of scope
-## 2. Functional requirements  → numbered list of user-facing features
-## 3. Non-functional requirements  → scale, latency, availability, consistency, durability targets
-## 4. Capacity estimation  → back-of-the-envelope numbers: users, QPS, storage, bandwidth, with the arithmetic shown
-## 5. API design  → REST (or gRPC/WebSocket) endpoints with request/response examples
-## 6. High-level architecture  → a ```mermaid flowchart of the main components and data flow, then an explanation
-## 7. Component deep dive  → each major component: responsibility, technology choice, why
-## 8. Database design and data model  → SQL vs NoSQL choice, tables/collections, keys, indexes (erDiagram welcome)
-## 9. Scaling the system  → caching, replication, sharding/partitioning, queues, CDN, load balancing
-## 10. Trade-offs and alternatives  → decisions made, alternatives rejected, CAP/consistency trade-offs
-## 11. Reliability, failure handling and monitoring  → single points of failure, retries, idempotency, observability
-## 12. Interview discussion: follow-up questions and answers  → 4–6 questions an interviewer asks about this design, each with key points and follow-ups (format below)
-## 13. Summary and revision notes  → crisp bullet-point cheat sheet for quick revision
+## 1. Problem and scope  → what we design, and what is left out, in a few lines
+## 2. Requirements  → up to 6 functional, and targets for scale, latency and availability
+## 3. Capacity estimate  → users, QPS and storage with the arithmetic shown, as a small table
+## 4. API  → the 3 to 5 endpoints that matter, one line each, with one example request
+## 5. Architecture  → one ```mermaid flowchart, then the path of a request in numbered steps
+## 6. Data model  → the store you choose and why, main tables or collections, keys and indexes
+## 7. Scaling and failure  → the bottleneck, how you scale it, and what happens when a part fails
+## 8. Trade-offs  → a table: decision, what you gain, what you give up
+## 9. Interview questions  → exactly 4 follow-ups an interviewer asks about this design (format below)
+## 10. Summary  → 5 to 7 one-line bullets I can revise from

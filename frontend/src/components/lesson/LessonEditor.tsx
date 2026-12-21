@@ -118,7 +118,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
     const types = Object.entries(preview.questionsByType).map(([t, n]) => `${n} ${t.replace("_", " ").toLowerCase()}`).join(", ");
     return {
       tone: preview.warnings.length ? ("warn" as const) : ("ok" as const),
-      label: `${preview.sections}/${preview.expectedSections} sections · ${preview.questions} quiz questions${types ? ` (${types})` : ""}`,
+      label: `${preview.sections} sections · ${preview.questions} quiz questions${types ? ` (${types})` : ""}`,
     };
   }, [text, preview]);
 
@@ -132,7 +132,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
           <Link href={`/learn/${source.slug}`} className="text-sm text-fg-faint hover:text-fg">
             ← {source.title}
           </Link>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight">{source.published ? "Edit lesson" : "Add lesson"}</h1>
+          <h1 className="mt-1 text-3xl md:text-4xl">{source.published ? "Edit lesson" : "Add lesson"}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {source.published && (
@@ -147,7 +147,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
           <button
             onClick={save}
             disabled={!canSave}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
+            className="btn-primary btn-sm"
           >
             {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save lesson
           </button>
@@ -158,7 +158,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
       {!source.published && !text.trim() && (
         <ol className="mt-5 space-y-1.5 rounded-xl border border-border bg-bg-subtle p-4 text-sm text-fg-muted">
           <li><strong className="text-fg">1.</strong> Copy the prompt for this topic and send it to ChatGPT or Claude.</li>
-          <li><strong className="text-fg">2.</strong> Copy the <em>whole</em> answer with the chat&apos;s copy button (it copies raw Markdown).</li>
+          <li><strong className="text-fg">2.</strong> The answer comes as one code block. Press Copy on that block.</li>
           <li><strong className="text-fg">3.</strong> Paste it below, check the preview, and save. The quiz at the end becomes this lesson&apos;s quiz.</li>
         </ol>
       )}
@@ -223,7 +223,7 @@ export function LessonEditor({ source }: { source: LessonSource }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
-          placeholder={"---\ntitle: …\ndifficulty: INTERMEDIATE\n---\n\n## 1. What is this concept?\n…\n\n## 14. Quiz\n\n~~~quiz\nquestions:\n  - key: q1\n…\n~~~"}
+          placeholder={"---\ntitle: …\ndifficulty: INTERMEDIATE\n---\n\n## 1. What it is\n…\n\n## 9. Quiz\n\n~~~quiz\nquestions:\n  - key: q1\n…\n~~~"}
           className={clsx(
             "h-[70dvh] w-full resize-none card bg-bg p-4 font-mono text-[13px] leading-relaxed outline-none focus:border-accent",
             tab === "preview" && "hidden lg:block",

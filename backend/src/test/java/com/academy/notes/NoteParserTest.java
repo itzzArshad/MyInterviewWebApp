@@ -34,22 +34,30 @@ class NoteParserTest {
     }
 
     @Test
-    void stripsChatIntroAndClosingOfferAndUsesH1AsTitle() {
+    void keepsEveryWordTheUserWrote() {
         var p = parser.parse("""
-                Sure! Here are clean notes on Kafka consumer groups:
+                ---
+                title: "HashMap"
+                topic: hashmap-internals
+                ---
 
-                # Kafka Consumer Groups
+                # Not the title
 
-                ## Overview
-                Partitions are split across consumers.
+                ## In my own words
+                An array of buckets.
 
-                Let me know if you'd like a diagram or more examples!
+                I hope I remember that the hash decides the bucket.
                 """);
         assertThat(p.valid()).isTrue();
+        assertThat(p.topic()).isEqualTo("hashmap-internals");
+        assertThat(p.body()).startsWith("# Not the title").endsWith("decides the bucket.");
+    }
+
+    @Test
+    void aLeadingHeadingBecomesTheTitle() {
+        var p = parser.parse("# Kafka Consumer Groups\n\nPartitions are split.");
         assertThat(p.title()).isEqualTo("Kafka Consumer Groups");
-        assertThat(p.body()).startsWith("## Overview").endsWith("consumers.");
-        assertThat(p.warnings()).anySatisfy(w -> assertThat(w).contains("intro"))
-                .anySatisfy(w -> assertThat(w).contains("closing offer"));
+        assertThat(p.body()).isEqualTo("Partitions are split.");
     }
 
     @Test

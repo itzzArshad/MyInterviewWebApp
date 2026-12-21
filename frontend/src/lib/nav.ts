@@ -58,7 +58,7 @@ export const NAV: NavItem[] = [
   },
   {
     key: "revision",
-    label: "Revision",
+    label: "Revise",
     href: "/revision",
     icon: RotateCcw,
     available: true,
@@ -82,7 +82,7 @@ export const NAV: NavItem[] = [
     available: true,
     phase: 3,
     description:
-      "Notes on any topic from ChatGPT or Claude — rendered like lessons, organised in folders with tags.",
+      "What you understood, in your own words, in the order of your course.",
   },
   {
     key: "github",
@@ -95,4 +95,5 @@ export const NAV: NavItem[] = [
   },
 ];
 
-export const MOBILE_TABS = ["today", "learn", "revision", "interview"];
+/** The five places you go every day: the top bar on a computer, the tab bar on a phone. */
+export const MAIN_NAV = ["today", "learn", "notes", "revision", "interview"].map((k) => NAV.find((n) => n.key === k)!);

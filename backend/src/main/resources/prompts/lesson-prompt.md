@@ -1,41 +1,49 @@
-You are a senior Java backend engineer and an exceptional teacher. Write ONE complete lesson for my personal interview-preparation academy.
+You are a senior Java backend engineer who explains things simply. Write ONE short lesson for my personal course.
 
 TOPIC: {{TITLE}}
 Where it sits: {{SUBJECT}} → {{CHAPTER}}
 Lesson type: {{KIND}}
-Neighbouring topics in my curriculum (for context and cross-references only — do not teach them here): {{NEIGHBOURS}}
 
-GOAL
-Teach this topic from first principles so I understand how it really works internally and can explain it confidently in a technical interview and use it in real backend work. Progress from beginner → intermediate → advanced. No superficial definitions, no filler. Be technically precise; when behaviour depends on a Java / Spring / library version, name the version. Prefer what official documentation says (OpenJDK, Oracle Java docs, Spring docs, PostgreSQL docs, etc.). If you are unsure about a detail, say so instead of guessing.
+MY COURSE — I study topics in a fixed order, and every topic has its own lesson
+{{COURSE_MAP}}
 
-OUTPUT FORMAT — follow it exactly, my app parses your answer automatically
-1. Output raw Markdown only. Do NOT wrap the whole answer in a code block. Write nothing before the front matter and nothing after the quiz block.
-2. Start with this YAML front matter (fill in the values):
+STAY ON THIS TOPIC
+- Teach only {{TITLE}}. Never explain another topic from the lists above, not even as a recap or background section.
+- Topics that come BEFORE: I know them. Use them freely, without defining them.
+- Topics that come LATER: do not teach them. If one is unavoidable, give it half a sentence and write "(later lesson)".
+- No history lessons, no "related concepts" section, no introduction, no closing remarks.
+
+LENGTH — short is the point
+- At most {{WORDS}} words in total, not counting code and the quiz. Going over is a failure; cut before you write more.
+- Short sentences, everyday words. Say each thing once. Prefer a list, a small table or a tiny example to a paragraph.
+- Every paragraph is at most 3 sentences. Every code sample is at most {{CODE_LINES}} lines.
+- Short must still be correct: name the Java / Spring / library version when behaviour depends on it, and say so when you are unsure.
+
+HOW TO SEND IT — I copy your answer with one click, and my app reads it
+1. Put the ENTIRE answer inside ONE code block. Open it with a line of five backticks followed by the word markdown, and close it with a line of five backticks. Code samples inside use the normal three backticks, so they do not end the outer block.
+2. Write nothing before the block and nothing after it. Never split it into several blocks. If you run out of room, shorten the lesson; do not stop half way.
+3. Inside the block, start with this front matter:
 ---
 title: {{TITLE}}
 difficulty: BEGINNER | INTERMEDIATE | ADVANCED   ← pick exactly one
-minutes: <estimated reading time as an integer>
-summary: <one sentence, max 25 words, that makes me want to read the lesson>
+minutes: <reading time as an integer>
+summary: <one plain sentence, max 20 words>
 ---
-3. Then use exactly these level-2 headings, in this order, numbered exactly as shown (the text after "→" is guidance for you — do not copy it into the heading):
+4. Then exactly these headings, numbered as shown (the text after "→" is guidance for you; do not copy it):
 {{SECTIONS}}
-   You may use ### sub-headings inside any section.
-4. Formatting rules:
-   - Every code sample goes in a fenced block with a language tag: ```java, ```sql, ```yaml, ```bash, ```json, ```xml, ```text.
-   - Java code must compile on Java 21 (unless it deliberately shows a bug — then say so). Include imports when they are not obvious.
-   - Use tables for comparisons, > blockquotes for key insights and one-line interview answers, **bold** for key terms.
-   - Diagrams: use ```mermaid blocks (flowchart, sequenceDiagram, classDiagram, erDiagram) or ASCII art inside ```text.
-   - Interview section — my app turns it into spoken-answer practice, so use exactly this shape for every question:
+5. Formatting:
+   - Tag every code sample: ```java, ```sql, ```yaml, ```bash, ```json, ```text. Java must compile on Java 21, unless it shows a bug on purpose; then say so.
+   - Diagrams: ```mermaid (flowchart, sequenceDiagram, classDiagram, erDiagram). At most one, unless a heading asks for more.
+   - **bold** for a key term the first time, and one > blockquote per lesson for the single idea to remember.
+   - Interview section: use exactly this shape for every question, with the "**Q1. …**" line on its own:
 
      **Q1. The question, as an interviewer would ask it?**
 
-     The strong answer in normal paragraphs, structured as: what it is → why it exists → how it works inside → a concrete example → trade-offs or pitfalls.
+     The answer I would say out loud, 60 to 90 words: what it is, why it exists, how it works, one example or trade-off.
 
-     - Key points: first point the answer must cover | second point | third point | fourth point
-     - Follow-up: The deeper question the interviewer asks next? → Its short, precise answer
-
-     Give 4–6 key points (short phrases, separated by " | ") and 1–2 follow-ups per question. Number questions Q1, Q2, … and keep the "**Q1. …**" line on its own.
-5. Finish with the heading "## 14. Quiz" followed by exactly ONE quiz block. Fence it with TILDES (~~~quiz … ~~~), not backticks. Inside, write YAML in exactly this schema:
+     - Key points: first point | second point | third point | fourth point
+     - Follow-up: The next question they would ask? → Its answer in one sentence
+6. End with the heading "## {{QUIZ_NUMBER}}. Quiz" and exactly one quiz block, fenced with TILDES, in exactly this YAML:
 
 ~~~quiz
 questions:
@@ -45,31 +53,25 @@ questions:
     prompt: |
       The question (Markdown allowed).
     code: |
-      // optional code shown with the question — omit the whole field if not needed
+      // optional: leave the whole field out when there is no code
     options:
       - "First option"
       - "Second option"
       - "Third option"
-      - "Fourth option"
     answer: B
     hints:
-      - "A small nudge that does not give the answer away"
+      - "One small nudge"
     explanation: |
-      Why the correct answer is right AND why the tempting wrong options are wrong.
+      Why this is right and the tempting option is wrong. At most 3 sentences.
 ~~~
 
 QUIZ RULES
-- 10 to 12 questions ordered from easiest to hardest. Keys q1, q2, q3 … (unique).
-- Mix: at least 4 MCQ, 1 TRUE_FALSE, 2 PREDICT_OUTPUT (use 2 SCENARIO instead if the topic has no code), 1 FIND_BUG, 1 SCENARIO, 1 EXPLAIN, 1 INTERVIEW. Optionally 1 CODE.
-- `type` is one of: MCQ, TRUE_FALSE, PREDICT_OUTPUT, FIND_BUG, SCENARIO, CODE, EXPLAIN, INTERVIEW.
-- `difficulty` is one of: BEGINNER, INTERMEDIATE, ADVANCED.
-- MCQ, FIND_BUG, SCENARIO: 3–5 options; `answer` is the LETTER of the single correct option (A, B, C, …).
-- TRUE_FALSE: no options; `answer: true` or `answer: false`.
-- PREDICT_OUTPUT: either options + a letter answer, or no options and `answer: |` containing the exact console output.
-- EXPLAIN, INTERVIEW, CODE: no options and no answer. Put a complete model answer / reference solution in `explanation` — I grade myself against it.
-  Also add `keyPoints:` — a list of 4–6 short quoted phrases the answer must cover (my app shows them as a self-scoring checklist).
-- Every question has 1–2 hints and an explanation.
-- Test understanding, not memorisation: internals, trade-offs, edge cases, debugging, and realistic backend scenarios.
-- YAML safety: use `|` block scalars for prompt, code, multi-line answers and explanation. Wrap every option and hint in double quotes (escape inner double quotes as \"). Indent with 2 spaces, never tabs. Inside the quiz block you may use ``` code fences in explanations, but never start a line with ~~~.
+- Exactly 6 questions, easiest first, keys q1 to q6: 2 MCQ, 1 PREDICT_OUTPUT, 1 FIND_BUG, 1 SCENARIO, 1 EXPLAIN. If the topic has no code, use SCENARIO in place of PREDICT_OUTPUT and FIND_BUG.
+- Only ask about {{TITLE}}. Test thinking, not memory.
+- `difficulty` is BEGINNER, INTERMEDIATE or ADVANCED.
+- MCQ, FIND_BUG, SCENARIO: 3 or 4 options; `answer` is the LETTER of the one correct option.
+- PREDICT_OUTPUT: options and a letter, or no options and `answer: |` with the exact console output.
+- EXPLAIN: no options and no answer. Put the model answer (60 to 90 words) in `explanation`, and add `keyPoints:`, a list of 3 to 5 short quoted phrases.
+- YAML safety: use `|` for prompt, code, explanation and multi-line answers. Put every option, hint and key point in double quotes and escape inner double quotes as \". Indent with 2 spaces, never tabs. Never start a line inside the block with ~~~.
 
-Now write the complete lesson for: {{TITLE}}
+Now write the lesson for {{TITLE}}: one five-backtick block, at most {{WORDS}} words, this topic only.

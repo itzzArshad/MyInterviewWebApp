@@ -41,13 +41,14 @@ public final class NoteDtos {
     public record MarkdownRequest(@NotNull @Size(max = NoteParser.MAX_LENGTH) String markdown) {
     }
 
+    /** sync false = saved in the database only (autosave while typing); the client asks for the GitHub copy when done. */
     public record CreateRequest(@NotNull @Size(max = NoteParser.MAX_LENGTH) String markdown, Long folderId,
-                                String conceptSlug, @Size(max = 10) List<String> tags) {
+                                String conceptSlug, @Size(max = 10) List<String> tags, Boolean sync) {
     }
 
     /** Every field optional; conceptSlug "" unlinks the topic. */
     public record UpdateRequest(@Size(max = NoteParser.MAX_LENGTH) String markdown, @Size(max = 10) List<String> tags,
-                                Boolean pinned, Boolean favorite, String conceptSlug) {
+                                Boolean pinned, Boolean favorite, String conceptSlug, Boolean sync) {
     }
 
     /** folderId null = move to the top level. */
@@ -61,8 +62,5 @@ public final class NoteDtos {
     }
 
     public record FolderMove(Long parentId) {
-    }
-
-    public record PromptTemplate(String template) {
     }
 }

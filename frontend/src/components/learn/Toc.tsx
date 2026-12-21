@@ -22,16 +22,16 @@ export function Toc({ items }: { items: TocItem[] }) {
   }, [items]);
 
   return (
-    <nav aria-label="On this page" className="text-[13px]">
-      <p className="mb-2 font-medium text-fg-muted">On this page</p>
-      <ul className="space-y-1 border-l border-border">
+    <nav aria-label="On this page" className="text-sm">
+      <p className="mb-3 font-bold">On this page</p>
+      <ul className="space-y-0.5">
         {items.map((i) => (
           <li key={i.id}>
             <a
               href={`#${i.id}`}
               className={clsx(
-                "-ml-px block border-l py-0.5 pl-3 leading-snug transition",
-                active === i.id ? "border-accent text-fg" : "border-transparent text-fg-faint hover:text-fg-muted",
+                "block border-l-4 py-1 pl-3 leading-snug transition-colors",
+                active === i.id ? "border-book font-semibold text-fg" : "border-transparent text-fg-muted hover:text-fg",
               )}
             >
               {i.text.replace(/^\d+\.\s*/, "")}

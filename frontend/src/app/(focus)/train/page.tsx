@@ -23,7 +23,7 @@ export default async function TrainPage({ searchParams }: { searchParams: Promis
   if (lesson) {
     const from = lesson.progress.partsRead;
     const parts = partContents(lesson, from, from + plan.parts);
-    parts.forEach((part) => steps.push({ kind: "part", slug: lesson.slug, lessonTitle: lesson.title, part }));
+    parts.forEach((part) => steps.push({ kind: "part", slug: lesson.slug, lessonTitle: lesson.title, subject: lesson.subject.slug, part }));
     // Everything read: the quiz is what closes the lesson.
     if (parts.length === 0) {
       steps.push({

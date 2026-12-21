@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BookOpen, ChevronRight, Hash } from "lucide-react";
 import { serverApi } from "@/lib/server-api";
-import type { NoteDetail, NoteTree } from "@/lib/types";
-import { extractToc } from "@/lib/toc";
-import { Markdown } from "@/components/markdown/Markdown";
-import { Toc } from "@/components/learn/Toc";
+import type { ConceptDetail, NoteDetail, NoteTree } from "@/lib/types";
+import { Pattern } from "@/components/book/Pattern";
+import { parseContent } from "@/lib/my-note";
 import { NoteActions } from "@/components/notes/NoteActions";
+import { NotePage as Sheet, RememberLine } from "@/components/notes/NotePage";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -19,54 +18,32 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function NotePage({ params }: Params) {
   const { id } = await params;
   const [note, tree] = await Promise.all([serverApi<NoteDetail>(`/notes/${id}`), serverApi<NoteTree>("/notes/tree")]);
-  const toc = extractToc(note.bodyMd);
+  const topic = note.conceptSlug ? await serverApi<ConceptDetail>(`/learn/concepts/${note.conceptSlug}`) : null;
+
+  const content = parseContent(note.bodyMd);
+  const remember = content.kind === "answers" ? content.answers.remember : note.summary;
 
   return (
-    <div className="mx-auto flex max-w-6xl gap-12 px-5 py-8 md:px-12 md:py-12">
-      <article className="min-w-0 flex-1 xl:max-w-3xl">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-fg-faint">
-          <Link href="/notes" className="hover:text-fg">Notes</Link>
-          {note.folderPath.map((f) => (
-            <span key={f.id} className="flex items-center gap-1">
-              <ChevronRight className="size-3" />
-              <Link href={`/notes?folder=${f.id}`} className="hover:text-fg">{f.name}</Link>
-            </span>
-          ))}
-        </nav>
-
-        <h1 className="mt-4 text-3xl leading-tight font-bold tracking-tight md:text-4xl">{note.title}</h1>
-        {note.summary && <p className="mt-3 text-lg leading-relaxed text-fg-muted">{note.summary}</p>}
-
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-          {note.conceptSlug && (
-            <Link href={`/learn/${note.conceptSlug}`} className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2 py-1 text-accent hover:underline">
-              <BookOpen className="size-3.5" /> {note.conceptTitle}
-            </Link>
-          )}
-          {note.tags.map((t) => (
-            <Link key={t} href={`/notes?tag=${encodeURIComponent(t)}`} className="inline-flex items-center rounded-lg border border-border px-2 py-1 text-fg-muted hover:bg-bg-hover">
-              <Hash className="size-3" />{t}
-            </Link>
-          ))}
-          <span className="text-fg-faint">Updated {new Date(note.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
-        </div>
-
-        <div className="mt-5">
-          <NoteActions note={note} folders={tree.folders} />
-        </div>
-
-        <div className="mt-6">
-          <Markdown source={note.bodyMd} />
+    <div data-subject={topic?.subject.slug ?? "none"} className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">
+      <NoteActions note={note} folders={tree.folders} />
+      {/* An open book: the cover with the line to remember on the left, your answers on the right. */}
+      <article className="mt-5 grid bg-paper lg:grid-cols-[22rem_1fr]">
+        <header className="flex flex-col bg-book text-book-ink">
+          <Pattern seed={topic?.slug ?? note.title} family={topic?.chapter.slug ?? "other"} cols={8} rows={2} className="block w-full lg:hidden" />
+          <div className="px-5 py-8 md:px-8 lg:sticky lg:top-24">
+            <h1 className="text-4xl leading-[0.98] md:text-5xl">{note.title}</h1>
+            {remember && <RememberLine text={remember} className="mt-6 text-xl md:text-2xl" />}
+          </div>
+          <Pattern seed={topic?.slug ?? note.title} family={topic?.chapter.slug ?? "other"} cols={4} rows={3} className="mt-auto hidden w-full lg:block" />
+        </header>
+        <div className="min-w-0 px-5 py-8 md:px-10 md:py-10">
+          <Sheet body={note.bodyMd} summary={note.summary} withLine={false} />
         </div>
       </article>
-
-      {toc.length > 0 && (
-        <aside className="hidden w-56 shrink-0 xl:block">
-          <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto">
-            <Toc items={toc} />
-          </div>
-        </aside>
-      )}
+      <p className="mt-4 flex flex-wrap justify-between gap-2 px-1 text-sm text-fg-muted">
+        {topic ? <span>{topic.published ? "Lesson" : "Topic"}: <Link href={`/learn/${topic.slug}`} className="text-fg underline underline-offset-4">{topic.title}</Link>, {topic.chapter.title}</span> : <span />}
+        <span>Last changed {new Date(note.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</span>
+      </p>
     </div>
   );
 }

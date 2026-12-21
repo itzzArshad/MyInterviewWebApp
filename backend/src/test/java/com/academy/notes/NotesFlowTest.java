@@ -139,6 +139,27 @@ class NotesFlowTest {
     }
 
     @Test
+    void autosaveKeepsGitHubQuietUntilSynced() throws Exception {
+        long id = post("/api/notes", Map.of("markdown", NOTE, "conceptSlug", "kafka", "sync", false)).get("id").asLong();
+        JsonNode saved = call(MockMvcRequestBuilders.patch("/api/notes/" + id),
+                Map.of("markdown", NOTE.replace("one consumer", "exactly one consumer"), "sync", false));
+        assertThat(saved.get("bodyMd").asText()).contains("exactly one consumer");
+        assertThat(saved.get("sync").get("state").asText()).isEqualTo("NOT_SYNCED");
+        verify(github, never()).put(anyString(), anyString(), anyString(), any());
+
+        assertThat(post("/api/notes/" + id + "/sync", null).get("state").asText()).isEqualTo("SYNCED");
+        verify(github, times(1)).put(eq("notes/kafka-consumer-groups.md"), contains("topic: kafka"), anyString(), isNull());
+    }
+
+    @Test
+    void restoringFromGitHubKeepsTheTopicLink() throws Exception {
+        when(github.listFiles(".md")).thenReturn(Map.of("notes/kafka-basics.md", "sha9"));
+        when(github.read("notes/kafka-basics.md")).thenReturn("---\ntitle: \"Kafka basics\"\ntopic: kafka\n---\n\nA log.\n");
+        post("/api/github/pull", null);
+        assertThat(get("/api/notes?concept=kafka")).hasSize(1);
+    }
+
+    @Test
     void foldersCannotBeMovedIntoThemselves() throws Exception {
         long a = post("/api/notes/folders", Map.of("name", "A")).get("id").asLong();
         long b = post("/api/notes/folders", Map.of("name", "B", "parentId", a)).get("id").asLong();
@@ -148,11 +169,10 @@ class NotesFlowTest {
     }
 
     @Test
-    void invalidNoteIsRejectedAndPromptTemplateIsServed() throws Exception {
+    void invalidNoteIsRejected() throws Exception {
         mvc.perform(MockMvcRequestBuilders.post("/api/notes").cookie(auth).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"markdown\":\"## no title\"}"))
                 .andExpect(status().isUnprocessableEntity());
-        assertThat(get("/api/notes/prompt-template").get("template").asText()).contains("{{TOPIC}}").contains("## Cheat sheet");
         JsonNode preview = post("/api/notes/preview", Map.of("markdown", NOTE));
         assertThat(preview.get("valid").asBoolean()).isTrue();
         assertThat(preview.get("sections").asInt()).isEqualTo(1);

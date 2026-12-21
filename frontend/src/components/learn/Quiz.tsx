@@ -89,7 +89,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml, completeL
         <button
           onClick={() => start()}
           disabled={loading}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+          className="mt-4 btn-primary btn-sm"
         >
           {loading && <Loader2 className="size-4 animate-spin" />}
           {lastQuiz ? "Retake quiz" : "Start quiz"}
@@ -133,7 +133,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml, completeL
             <button
               onClick={() => start(wrong.map((q) => q.id))}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+              className="btn-primary btn-sm"
             >
               <RotateCcw className="size-4" /> Retry {wrong.length} incorrect
             </button>
@@ -180,7 +180,7 @@ export function Quiz({ conceptSlug, questionCount, lastQuiz, codeHtml, completeL
           <button
             onClick={() => (isLast ? finish(attempt, results) : setPhase({ ...phase, index: index + 1 }))}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+            className="btn-primary btn-sm"
           >
             {loading && <Loader2 className="size-4 animate-spin" />}
             {isLast ? "See results" : "Next question"}
@@ -274,7 +274,7 @@ export function QuestionCard({
               >
                 <span
                   className={clsx(
-                    "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-medium",
+                    "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
                     selected === o.value ? "border-accent text-accent" : "border-border text-fg-faint",
                   )}
                 >
@@ -326,7 +326,7 @@ export function QuestionCard({
       {/* Self-graded: reveal model answer, then rate yourself */}
       {q.selfGraded && !answered && revealed && (
         <div className="mt-5 rounded-lg border border-border bg-bg-subtle p-4">
-          <p className="mb-2 text-xs font-semibold tracking-wide text-fg-faint uppercase">Model answer</p>
+          <p className="mb-2 text-sm font-bold">Model answer</p>
           <InlineMarkdown>{q.modelAnswer ?? ""}</InlineMarkdown>
           <p className="mt-4 text-sm font-medium">Did your answer cover the key points?</p>
           <div className="mt-2 flex gap-2">
@@ -362,7 +362,7 @@ export function QuestionCard({
             <button
               onClick={() => submit(options ? selected : text)}
               disabled={submitting || (options ? selected === null : !text.trim())}
-              className="inline-flex items-center gap-2 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg transition hover:opacity-90 disabled:opacity-40"
+              className="btn-primary"
             >
               {submitting && <Loader2 className="size-4 animate-spin" />}
               Check answer

@@ -11,7 +11,6 @@ import com.academy.notes.NoteParser.ParsedNote;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Service;
@@ -19,8 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.*;
 import java.util.function.Function;
@@ -29,8 +26,8 @@ import java.util.stream.Collectors;
 import static org.springframework.http.HttpStatus.*;
 
 /**
- * Personal notes on any topic: paste → parse → store (database + GitHub {@code notes/<folders>/<slug>.md}),
- * organised in nested folders with tags, pins and favourites, optionally linked to a curriculum topic.
+ * The user's own notes, written by hand while studying. Stored in the database and mirrored to GitHub
+ * ({@code notes/<folders>/<slug>.md}), usually linked to a curriculum topic, optionally filed in nested folders.
  */
 @Service
 public class NoteService {
@@ -43,17 +40,15 @@ public class NoteService {
     private final ConceptRepository concepts;
     private final NoteParser parser;
     private final GitHubContentClient github;
-    private final ResourceLoader resources;
     private final ObjectMapper json;
 
     public NoteService(NoteRepository notes, NoteFolderRepository folders, ConceptRepository concepts, NoteParser parser,
-                       GitHubContentClient github, ResourceLoader resources, ObjectMapper json) {
+                       GitHubContentClient github, ObjectMapper json) {
         this.notes = notes;
         this.folders = folders;
         this.concepts = concepts;
         this.parser = parser;
         this.github = github;
-        this.resources = resources;
         this.json = json;
     }
 
@@ -117,14 +112,6 @@ public class NoteService {
         return new Preview(p.valid(), p.title(), p.summary(), p.tags(), p.sections(), p.body(), p.errors(), p.warnings());
     }
 
-    public PromptTemplate promptTemplate() {
-        try (var in = resources.getResource("classpath:prompts/note-prompt.md").getInputStream()) {
-            return new PromptTemplate(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
     // ================================================================ writing
 
     @Transactional
@@ -137,7 +124,7 @@ public class NoteService {
         n.setConceptId(conceptIdOrNull(req.conceptSlug()));
         n = notes.save(n);
         Map<Long, NoteFolder> fmap = folderMap(userId);
-        push(n, fmap, "Add note: " + n.getTitle());
+        if (!Boolean.FALSE.equals(req.sync())) push(n, fmap, "Add note: " + n.getTitle());
         return detail(n, fmap);
     }
 
@@ -162,7 +149,7 @@ public class NoteService {
         Map<Long, NoteFolder> fmap = folderMap(userId);
         if (content) {
             n.touch();
-            push(n, fmap, "Update note: " + n.getTitle());
+            if (!Boolean.FALSE.equals(req.sync())) push(n, fmap, "Update note: " + n.getTitle());
         }
         return detail(n, fmap);
     }
@@ -307,6 +294,7 @@ public class NoteService {
             Note n = notes.findByUserIdAndSlug(userId, slug).orElseGet(() -> new Note(userId, slug));
             apply(n, p);
             n.setFolderId(folderId);
+            if (p.topic() != null) n.setConceptId(concepts.findBySlug(p.topic()).map(Concept::getId).orElse(n.getConceptId()));
             n = notes.save(n);
             n.markSynced(path, f.getValue());
             ok++;

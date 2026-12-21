@@ -103,6 +103,27 @@ class LessonParserTest {
     }
 
     @Test
+    void takesTheLessonOutOfAWholeCopiedChatMessage() {
+        String expected = parser.parse(GOOD, 2).source();
+        for (String msg : new String[]{
+                "`````markdown\n" + GOOD + "\n`````",
+                "Here is your lesson:\n\n`````markdown\n" + GOOD + "\n`````\n\nWant me to do the next topic?",
+                "~~~~markdown\n" + GOOD + "\n~~~~",
+                "Sure!\n```markdown\n" + GOOD}) { // the chat never closed the block
+            ParsedLesson p = parser.parse(msg, 2);
+            assertThat(p.errors()).isEmpty();
+            assertThat(p.source()).isEqualTo(expected);
+            assertThat(p.questions()).hasSize(parser.parse(GOOD, 2).questions().size());
+        }
+    }
+
+    @Test
+    void aLessonThatOnlyContainsCodeBlocksIsLeftAlone() {
+        String s = "Intro line\n\n```java\nint x;\n```\n\n## 1. A\ntext";
+        assertThat(LessonParser.unwrap(s)).isEqualTo(s);
+    }
+
+    @Test
     void backtickQuizFenceWithIndentedInnerFencesStillWorks() {
         ParsedLesson p = parser.parse(GOOD.replace("~~~quiz", "```quiz").replace("\n~~~\n", "\n```\n"), 2);
         assertThat(p.errors()).isEmpty();

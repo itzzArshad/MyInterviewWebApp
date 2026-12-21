@@ -11,7 +11,7 @@ const DIFFICULTY: Record<Difficulty, { label: string; cls: string }> = {
 export function DifficultyBadge({ value, className }: { value: Difficulty; className?: string }) {
   const d = DIFFICULTY[value];
   return (
-    <span className={clsx("inline-flex rounded px-1.5 py-0.5 text-[11px] font-medium", d.cls, className)}>
+    <span className={clsx("inline-flex rounded px-1.5 py-0.5 text-xs font-medium", d.cls, className)}>
       {d.label}
     </span>
   );
@@ -31,8 +31,8 @@ export function MasteryPill({ value }: { value: number }) {
 
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
-    <div className={clsx("h-1.5 overflow-hidden rounded-full bg-bg-hover", className)}>
-      <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    <div className={clsx("h-2.5 overflow-hidden bg-bg-hover", className)}>
+      <div className="h-full bg-[var(--book,var(--fg))] transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
     </div>
   );
 }

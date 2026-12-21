@@ -23,6 +23,7 @@ export default async function ReadPage({ params }: Params) {
     <LessonReader
       slug={c.slug}
       title={c.title}
+      subject={c.subject.slug}
       parts={parts}
       startAt={startAt}
       questionCount={c.questionCount}

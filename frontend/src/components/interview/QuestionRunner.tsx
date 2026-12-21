@@ -113,7 +113,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
                   phase !== "done" && !isPicked && "border-border hover:bg-bg-subtle",
                 )}
               >
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-border text-[11px]">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-border text-xs">
                   {String.fromCharCode(65 + i)}
                 </span>
                 <InlineMarkdown className="min-w-0 flex-1">{o}</InlineMarkdown>
@@ -124,7 +124,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
             <button
               onClick={() => send({ durationSec: elapsed, chosen: chosen ?? undefined })}
               disabled={chosen === null || busy}
-              className="mt-2 inline-flex items-center gap-2 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg disabled:opacity-40"
+              className="mt-2 btn-primary"
             >
               {busy && <Loader2 className="size-4 animate-spin" />} Check answer
             </button>
@@ -154,7 +154,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
                   <Mic className="size-4" /> {rec.url ? "Record again" : "Record my answer"}
                 </button>
               ))}
-            <button onClick={stopAnswering} className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-4 py-1.5 text-sm font-medium text-white hover:opacity-90">
+            <button onClick={stopAnswering} className="btn-primary btn-sm">
               <Eye className="size-4" /> I&apos;m done — show the model answer
             </button>
           </div>
@@ -173,7 +173,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
           )}
 
           <div className="card p-5">
-            <p className="mb-2 text-xs font-semibold tracking-wide text-fg-faint uppercase">Model answer</p>
+            <p className="mb-2 text-sm font-bold">Model answer</p>
             <InlineMarkdown>{question.modelAnswer}</InlineMarkdown>
           </div>
 
@@ -203,7 +203,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
 
           {question.followUps.length > 0 && (
             <div className="card p-5">
-              <p className="text-xs font-semibold tracking-wide text-fg-faint uppercase">Follow-up from the interviewer</p>
+              <p className="text-sm font-bold">Follow-up from the interviewer</p>
               <InlineMarkdown className="mt-2 font-medium">{question.followUps[0].question}</InlineMarkdown>
               {!followRevealed ? (
                 <button onClick={() => setFollowRevealed(true)} className="mt-3 text-sm text-accent underline-offset-2 hover:underline">
@@ -244,7 +244,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
               <button
                 onClick={() => send({ durationSec: elapsed, covered: [...covered], followUpOk, note: note || undefined })}
                 disabled={busy}
-                className="inline-flex items-center gap-2 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                className="btn-primary btn-sm"
               >
                 {busy && <Loader2 className="size-4 animate-spin" />} Score my answer ({covered.size}/{question.keyPoints.length})
               </button>
@@ -264,7 +264,7 @@ export function QuestionRunner({ question, submit, onNext, nextLabel = "Next que
           {question.autoGraded && <InlineMarkdown className="mt-3 text-sm">{question.modelAnswer}</InlineMarkdown>}
           {result.nextReview && <p className="mt-2 text-sm text-fg-muted">Comes back for revision {result.nextReview}.</p>}
           {onNext && (
-            <button onClick={onNext} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg hover:opacity-90">
+            <button onClick={onNext} className="mt-4 btn-primary">
               {nextLabel} <ChevronRight className="size-4" />
             </button>
           )}

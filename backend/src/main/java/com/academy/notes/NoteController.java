@@ -42,11 +42,6 @@ public class NoteController {
         return notes.list(uid(auth), folder, filter, tag, q, concept);
     }
 
-    @GetMapping("/prompt-template")
-    public PromptTemplate promptTemplate() {
-        return notes.promptTemplate();
-    }
-
     @PostMapping(value = "/preview", consumes = MediaType.APPLICATION_JSON_VALUE)
     public Preview preview(@Valid @RequestBody MarkdownRequest req) {
         return notes.preview(req.markdown());

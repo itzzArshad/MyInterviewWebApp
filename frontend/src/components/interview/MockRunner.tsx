@@ -76,7 +76,7 @@ function Report({ report }: { report: MockReport }) {
       <p className="text-sm text-fg-faint">
         <Link href="/interview" className="hover:text-fg">Interview</Link> / Report
       </p>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight">Mock interview report</h1>
+      <h1 className="mt-2 text-3xl md:text-4xl">Mock interview report</h1>
       <div className="mt-6 flex items-center gap-5 card p-5">
         <div className={clsx("text-4xl font-bold tabular-nums", score >= 80 ? "text-success" : score >= 60 ? "text-warning" : "text-danger")}>{score}%</div>
         <div className="text-sm text-fg-muted">

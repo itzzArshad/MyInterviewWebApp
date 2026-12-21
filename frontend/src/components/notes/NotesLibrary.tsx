@@ -4,15 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import {
-  ChevronRight, Folder, FolderOpen, FolderPlus, Hash, Inbox, Library, Loader2, MoreHorizontal, Pin, Plus, Search, Star,
-} from "lucide-react";
+import { ChevronRight, Folder, FolderOpen, FolderPlus, Loader2, MoreHorizontal, NotebookPen, Pin, Search } from "lucide-react";
 import { api } from "@/lib/api";
-import type { NoteSummary, NoteTree } from "@/lib/types";
+import type { NoteSummary, NoteTree, PathNode } from "@/lib/types";
 import { buildTree, type FolderNode } from "./folders";
+import { Pattern } from "@/components/book/Pattern";
 import { FolderPicker } from "./FolderPicker";
 
-type View = { folder: number | null; filter: string | null; tag: string | null; q: string };
+type View = { folder: number | null; filter: string | null; tag: string | null; subject: string | null; q: string };
 
 export function NotesLibrary() {
   const router = useRouter();
@@ -21,10 +20,12 @@ export function NotesLibrary() {
     folder: params.get("folder") ? Number(params.get("folder")) : null,
     filter: params.get("filter"),
     tag: params.get("tag"),
+    subject: params.get("subject"),
     q: params.get("q") ?? "",
   };
   const [tree, setTree] = useState<NoteTree | null>(null);
   const [notes, setNotes] = useState<NoteSummary[] | null>(null);
+  const [paths, setPaths] = useState<PathNode[]>([]);
   const [search, setSearch] = useState(view.q);
   const [movingFolder, setMovingFolder] = useState<FolderNode | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +37,7 @@ export function NotesLibrary() {
       if (v.folder != null) sp.set("folder", String(v.folder));
       if (v.filter) sp.set("filter", v.filter);
       if (v.tag) sp.set("tag", v.tag);
+      if (v.subject) sp.set("subject", v.subject);
       if (v.q) sp.set("q", v.q);
       router.replace(`/notes${sp.size ? `?${sp}` : ""}`);
     },
@@ -50,7 +52,8 @@ export function NotesLibrary() {
       if (view.filter) sp.set("filter", view.filter);
       if (view.tag) sp.set("tag", view.tag);
       if (view.q) sp.set("q", view.q);
-      const [t, n] = await Promise.all([api<NoteTree>("/notes/tree"), api<NoteSummary[]>(`/notes?${sp}`)]);
+      const [t, n, p] = await Promise.all([api<NoteTree>("/notes/tree"), api<NoteSummary[]>(`/notes?${sp}`), api<PathNode[]>("/learn/tree")]);
+      setPaths(p);
       setTree(t);
       setNotes(n);
     } catch (e) {
@@ -70,6 +73,13 @@ export function NotesLibrary() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
+
+  const subjects = useMemo(() => paths.flatMap((p) => p.subjects), [paths]);
+  const course = useMemo(() => {
+    const m = new Map<string, Place>();
+    subjects.forEach((s) => s.chapters.forEach((c) => c.concepts.forEach((n) => m.set(n.slug, { subject: s.slug, chapter: c.slug, chapterTitle: c.title, order: m.size }))));
+    return m;
+  }, [subjects]);
 
   const roots = useMemo(() => (tree ? buildTree(tree.folders) : []), [tree]);
   const byId = useMemo(() => {
@@ -99,129 +109,126 @@ export function NotesLibrary() {
     else load();
   }
 
-  if (error) return <p className="text-sm text-danger">{error}</p>;
-  if (!tree || !notes) return <div className="flex justify-center py-24 text-fg-faint"><Loader2 className="size-5 animate-spin" /></div>;
+  if (error) {
+    return (
+      <div className="card p-6">
+        <p className="font-semibold">Your notes could not be loaded</p>
+        <p className="mt-1 text-sm text-fg-muted">{error}</p>
+        <button onClick={() => { setError(null); load(); }} className="btn-primary mt-4">Try again</button>
+      </div>
+    );
+  }
+  if (!tree || !notes) return <div className="flex justify-center py-24 text-fg-muted"><Loader2 className="size-6 animate-spin" /></div>;
 
-  const heading = currentFolder?.name ?? (view.filter === "pinned" ? "Pinned" : view.filter === "favorites" ? "Favourites"
-    : view.filter === "unfiled" ? "Unfiled" : view.tag ? `#${view.tag}` : "All notes");
+  const inSubject = (n: NoteSummary) => (n.conceptSlug ? course.get(n.conceptSlug)?.subject : undefined);
+  const shown = view.subject ? notes.filter((n) => inSubject(n) === view.subject) : notes;
+  const groups = groupBySubject(shown, course, new Map(subjects.map((s) => [s.slug, s.title])));
+  const place = (n: NoteSummary) => (n.conceptSlug ? course.get(n.conceptSlug) : undefined);
+  const heading = currentFolder?.name ?? (view.filter === "pinned" ? "Pinned" : view.tag ? `#${view.tag}` : subjects.find((s) => s.slug === view.subject)?.title);
   const newHref = `/notes/new${view.folder != null ? `?folder=${view.folder}` : ""}`;
+  const clear = { folder: null, filter: null, tag: null, subject: null };
 
   return (
-    <div className="grid gap-8 md:grid-cols-[230px_1fr]">
-      {/* ------------------------------------------------ sidebar */}
-      <aside className="text-sm md:sticky md:top-20 md:self-start">
-        <details className="group md:open" open>
-          <summary className="mb-2 cursor-pointer list-none text-xs font-semibold tracking-wide text-fg-faint uppercase md:hidden">
-            Folders & filters
-          </summary>
-          <nav className="space-y-0.5">
-            <SideItem icon={Library} label="All notes" count={tree.total} active={!view.folder && !view.filter && !view.tag} onClick={() => go({ folder: null, filter: null, tag: null })} />
-            <SideItem icon={Pin} label="Pinned" count={tree.pinned} active={view.filter === "pinned"} onClick={() => go({ folder: null, filter: "pinned", tag: null })} />
-            <SideItem icon={Star} label="Favourites" count={tree.favorites} active={view.filter === "favorites"} onClick={() => go({ folder: null, filter: "favorites", tag: null })} />
-            <SideItem icon={Inbox} label="Unfiled" count={tree.unfiled} active={view.filter === "unfiled"} onClick={() => go({ folder: null, filter: "unfiled", tag: null })} />
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div>
+          <h1 className="title">Notes</h1>
+          <p className="mt-3 max-w-prose text-lg text-fg-muted">What you understood, in your own words.</p>
+        </div>
+        <Link href={newHref} className="btn-primary"><NotebookPen className="size-5" /> Write a note</Link>
+      </div>
+
+      <label className="field mt-8 flex items-center gap-3 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-fg">
+        <Search className="size-5 shrink-0 text-fg-muted" />
+        <span className="sr-only">Search your notes</span>
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search everything you wrote" className="min-w-0 flex-1 bg-transparent outline-none" />
+      </label>
+
+      <div className="mt-8 grid gap-x-12 gap-y-6 md:grid-cols-[13rem_1fr]">
+        {/* ------------------------------------------------ contents */}
+        <aside className="min-w-0 md:sticky md:top-24 md:self-start">
+          <nav aria-label="Filter notes" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] max-md:[&_button]:w-auto max-md:[&_button]:shrink-0 md:flex-col">
+            <SideItem label="All notes" count={tree.total} active={!view.folder && !view.filter && !view.tag && !view.subject} onClick={() => go(clear)} />
+            {tree.pinned > 0 && <SideItem label="Pinned" count={tree.pinned} active={view.filter === "pinned"} onClick={() => go({ ...clear, filter: "pinned" })} />}
+            {subjects.map((s) => (
+              <SideItem key={s.slug} label={s.title} subject={s.slug} active={view.subject === s.slug} onClick={() => go({ ...clear, subject: s.slug })} />
+            ))}
           </nav>
 
-          <div className="mt-5 mb-1 flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-wide text-fg-faint uppercase">Folders</span>
-            <button onClick={() => newFolder(null)} aria-label="New folder" className="rounded p-1 text-fg-faint hover:bg-bg-hover hover:text-fg">
-              <FolderPlus className="size-4" />
-            </button>
-          </div>
-          {roots.length === 0 && <p className="px-2 text-xs text-fg-faint">No folders yet.</p>}
-          <ul className="space-y-0.5">
-            {roots.map((f) => (
-              <FolderRow key={f.id} node={f} active={view.folder} ancestors={pathIds(currentFolder, byId)}
-                onOpen={(id) => go({ folder: id, filter: null, tag: null })}
-                onNew={newFolder} onRename={renameFolder} onDelete={deleteFolder} onMove={setMovingFolder} />
-            ))}
-          </ul>
+          <section className="mt-4 md:mt-6">
+            <div className="flex items-center justify-between px-2.5">
+              <h2 className="text-sm font-semibold tracking-normal text-fg-muted">Folders</h2>
+              <button onClick={() => newFolder(null)} aria-label="New folder" title="New folder" className="flex size-8 items-center justify-center rounded-lg text-fg-muted hover:bg-bg-hover hover:text-fg">
+                <FolderPlus className="size-4" />
+              </button>
+            </div>
+            {roots.length === 0 && <p className="px-2.5 text-sm text-fg-faint">Topic notes sort themselves. Add folders for anything else.</p>}
+            <ul className="space-y-0.5">
+              {roots.map((f) => (
+                <FolderRow key={f.id} node={f} active={view.folder} ancestors={pathIds(currentFolder, byId)}
+                  onOpen={(id) => go({ ...clear, folder: id })}
+                  onNew={newFolder} onRename={renameFolder} onDelete={deleteFolder} onMove={setMovingFolder} />
+              ))}
+            </ul>
+          </section>
 
           {tree.tags.length > 0 && (
-            <>
-              <p className="mt-5 mb-1.5 text-xs font-semibold tracking-wide text-fg-faint uppercase">Tags</p>
-              <div className="flex flex-wrap gap-1.5">
-                {tree.tags.map((t) => (
-                  <button key={t.tag} onClick={() => go({ folder: null, filter: null, tag: view.tag === t.tag ? null : t.tag })}
-                    className={clsx("rounded-full border px-2 py-0.5 text-xs", view.tag === t.tag ? "border-accent bg-accent-soft text-accent" : "border-border text-fg-muted hover:bg-bg-hover")}>
-                    #{t.tag} <span className="text-fg-faint">{t.count}</span>
-                  </button>
-                ))}
+            <div className="mt-4 flex flex-wrap gap-1.5 px-2.5">
+              {tree.tags.map((t) => (
+                <button key={t.tag} onClick={() => go({ ...clear, tag: view.tag === t.tag ? null : t.tag })} aria-pressed={view.tag === t.tag}
+                  className={clsx("rounded px-1.5 py-0.5 text-sm", view.tag === t.tag ? "bg-fg text-bg" : "bg-bg-hover text-fg-muted hover:text-fg")}>
+                  #{t.tag}
+                </button>
+              ))}
+            </div>
+          )}
+        </aside>
+
+        {/* ------------------------------------------------ notes */}
+        <section className="min-w-0">
+          {heading && <h2 className="mb-5 text-3xl">{heading}</h2>}
+          {currentFolder && currentFolder.children.length > 0 && !view.q && (
+            <div className="mb-6 flex flex-wrap gap-2">
+              {currentFolder.children.map((c) => (
+                <button key={c.id} onClick={() => go({ ...clear, folder: c.id })} className="btn-secondary btn-sm"><Folder className="size-4" /> {c.name}</button>
+              ))}
+            </div>
+          )}
+
+          {shown.length === 0 && (
+            <div className="border-t-4 border-fg pt-5">
+              <p className="text-xl font-bold">{view.q ? "Nothing you wrote matches that" : tree.total === 0 ? "Your notebook is empty" : "Nothing here yet"}</p>
+              <p className="mt-1.5 max-w-prose text-fg-muted">
+                {view.q ? "Try one word from the note." : "Open a lesson and press Write a note. Two honest sentences are enough: you can add to them each time you come back."}
+              </p>
+              {!view.q && <Link href="/learn" className="btn-secondary mt-5">Open a lesson</Link>}
+            </div>
+          )}
+
+          <div className="space-y-10">
+            {groups.map((g) => (
+              <div key={g.key} data-subject={g.subject}>
+                {groups.length > 1 && <h3 className="mb-4 text-xl font-bold text-book-text">{g.title}</h3>}
+                <ul className="grid gap-5 sm:grid-cols-2">
+                  {g.notes.map((n) => (
+                    <li key={n.id}>
+                      <Link href={`/notes/${n.id}`} className="flex h-full min-h-52 flex-col bg-paper transition-transform duration-150 hover:-translate-y-1">
+                        <span className="block bg-book"><Pattern seed={n.conceptSlug ?? n.title} family={place(n)?.chapter ?? "other"} cols={8} rows={1} className="block w-full" /></span>
+                        {place(n) && <span className="px-5 pt-4 text-sm font-semibold text-book-text">{place(n)!.chapterTitle}</span>}
+                        <span className="flex items-start gap-2 px-5 pt-1.5 text-2xl leading-[1.1] font-extrabold tracking-tight [font-stretch:88%]">
+                          <span className="min-w-0 flex-1">{n.title}</span>
+                          {n.pinned && <Pin className="size-4 shrink-0 fill-current" aria-label="Pinned" />}
+                        </span>
+                        {n.summary ? <span className="note-text mx-5 mt-2.5 mb-5 line-clamp-4">{n.summary}</span> : <span className="px-5 pt-2.5 pb-5 text-fg-muted">No line to remember yet</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </>
-          )}
-        </details>
-      </aside>
-
-      {/* ------------------------------------------------ main */}
-      <section className="min-w-0">
-        {currentFolder && (
-          <nav className="mb-1 flex flex-wrap items-center gap-1 text-sm text-fg-faint">
-            <button onClick={() => go({ folder: null })} className="hover:text-fg">Notes</button>
-            {[...pathIds(currentFolder, byId)].reverse().map((id) => (
-              <span key={id} className="flex items-center gap-1">
-                <ChevronRight className="size-3" />
-                <button onClick={() => go({ folder: id })} className="hover:text-fg">{byId.get(id)?.name}</button>
-              </span>
-            ))}
-          </nav>
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 flex-1 truncate text-2xl font-bold tracking-tight md:text-3xl">{heading}</h1>
-          {currentFolder && (
-            <button onClick={() => newFolder(currentFolder.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-bg-hover">
-              <FolderPlus className="size-4" /> Sub-folder
-            </button>
-          )}
-          <Link href={newHref} className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-3.5 py-1.5 text-sm font-medium text-white hover:opacity-90">
-            <Plus className="size-4" /> New note
-          </Link>
-        </div>
-
-        <label className="mt-5 flex items-center gap-2 rounded-lg border border-border px-3 focus-within:border-accent">
-          <Search className="size-4 text-fg-faint" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search titles, tags and content…"
-            className="h-10 flex-1 bg-transparent text-base outline-none sm:text-sm" />
-        </label>
-
-        {currentFolder && currentFolder.children.length > 0 && !view.q && (
-          <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {currentFolder.children.map((c) => (
-              <button key={c.id} onClick={() => go({ folder: c.id })} className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-left text-sm hover:bg-bg-subtle">
-                <Folder className="size-4 text-fg-faint" />
-                <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
-                <span className="text-xs text-fg-faint">{c.totalCount}</span>
-              </button>
             ))}
           </div>
-        )}
-
-        <ul className="mt-5 space-y-2">
-          {notes.length === 0 && (
-            <li className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-fg-muted">
-              {view.q ? "No notes match your search." : "No notes here yet."}{" "}
-              <Link href={newHref} className="text-accent underline">Create one</Link>
-            </li>
-          )}
-          {notes.map((n) => (
-            <li key={n.id}>
-              <Link href={`/notes/${n.id}`} className="block card p-4 transition hover:bg-bg-subtle">
-                <div className="flex items-start gap-2">
-                  <span className="min-w-0 flex-1 font-semibold">{n.title}</span>
-                  {n.pinned && <Pin className="size-4 shrink-0 text-accent" />}
-                  {n.favorite && <Star className="size-4 shrink-0 fill-current text-warning" />}
-                </div>
-                {n.summary && <p className="mt-1 line-clamp-2 text-sm text-fg-muted">{n.summary}</p>}
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-faint">
-                  {n.folderPath && view.folder == null && <span className="inline-flex items-center gap-1"><Folder className="size-3" />{n.folderPath}</span>}
-                  {n.conceptTitle && <span>↳ {n.conceptTitle}</span>}
-                  {n.tags.map((t) => <span key={t} className="inline-flex items-center"><Hash className="size-3" />{t}</span>)}
-                  <span className="ml-auto">{new Date(n.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+        </section>
+      </div>
 
       {movingFolder && (
         <FolderPicker
@@ -236,8 +243,27 @@ export function NotesLibrary() {
           onClose={() => setMovingFolder(null)}
         />
       )}
-    </div>
+    </>
   );
+}
+
+interface Place {
+  subject: string;
+  chapter: string;
+  chapterTitle: string;
+  order: number;
+}
+
+/** Topic notes in the order of the course, one group per subject; everything else last. */
+function groupBySubject(notes: NoteSummary[], course: Map<string, Place>, titles: Map<string, string>) {
+  const groups = new Map<string, { key: string; title: string; subject: string; notes: NoteSummary[] }>();
+  const at = (n: NoteSummary) => (n.conceptSlug ? course.get(n.conceptSlug) : undefined);
+  for (const n of [...notes].sort((a, b) => (at(a)?.order ?? 1e9) - (at(b)?.order ?? 1e9))) {
+    const key = at(n)?.subject ?? "none";
+    if (!groups.has(key)) groups.set(key, { key, title: titles.get(key) ?? "Other notes", subject: key, notes: [] });
+    groups.get(key)!.notes.push(n);
+  }
+  return [...groups.values()];
 }
 
 function pathIds(f: FolderNode | undefined, byId: Map<number, FolderNode>): Set<number> {
@@ -246,12 +272,13 @@ function pathIds(f: FolderNode | undefined, byId: Map<number, FolderNode>): Set<
   return out;
 }
 
-function SideItem({ icon: Icon, label, count, active, onClick }: { icon: typeof Pin; label: string; count: number; active: boolean; onClick: () => void }) {
+function SideItem({ label, count, active, subject, onClick }: { label: string; count?: number; active: boolean; subject?: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className={clsx("flex w-full items-center gap-2 rounded-lg px-2 py-1.5", active ? "bg-bg-hover font-medium text-fg" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}>
-      <Icon className="size-4" />
-      <span className="flex-1 text-left">{label}</span>
-      <span className="text-xs text-fg-faint">{count}</span>
+    <button onClick={onClick} data-subject={subject} aria-pressed={active}
+      className={clsx("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left", active ? "bg-fg font-semibold text-bg" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}>
+      {subject && <span className="size-3 shrink-0 bg-book" />}
+      <span className="flex-1 truncate">{label}</span>
+      {count !== undefined && <span className="text-sm tabular-nums opacity-75">{count}</span>}
     </button>
   );
 }

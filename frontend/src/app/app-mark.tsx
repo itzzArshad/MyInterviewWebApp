@@ -1,25 +1,10 @@
-/** The app's monogram, drawn for next/og ImageResponse (inline styles only). */
-export function AppMark({ size, rounded = true }: { size: number; rounded?: boolean }) {
+import { Mark } from "@/components/book/Mark";
+
+/** The app icon, drawn for next/og ImageResponse (inline styles only). */
+export function AppMark({ size }: { size: number }) {
   return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#1f2f6b",
-        borderRadius: rounded && size <= 64 ? size * 0.22 : 0,
-        color: "#ffffff",
-        fontSize: size * 0.4,
-        fontWeight: 700,
-        letterSpacing: -size * 0.02,
-        fontFamily: "sans-serif",
-      }}
-    >
-      <span style={{ display: "flex" }}>
-        B<span style={{ color: "#ffd152" }}>A</span>
-      </span>
+    <div style={{ width: size, height: size, display: "flex", background: "#15171a" }}>
+      <Mark size={size} />
     </div>
   );
 }

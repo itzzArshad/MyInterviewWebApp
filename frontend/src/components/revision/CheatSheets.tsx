@@ -31,11 +31,11 @@ export function CheatSheets() {
               <span className="block truncate text-xs text-fg-faint">{s.subjectTitle}{s.summary ? ` · ${s.summary}` : ""}</span>
             </span>
             {s.retentionPct != null ? (
-              <span className={clsx("rounded px-1.5 py-0.5 text-[11px] font-medium", s.retentionPct >= 85 ? "bg-success/15 text-success" : s.retentionPct >= 70 ? "bg-warning/15 text-warning" : "bg-danger/15 text-danger")}>
+              <span className={clsx("rounded px-1.5 py-0.5 text-xs font-medium", s.retentionPct >= 85 ? "bg-success/15 text-success" : s.retentionPct >= 70 ? "bg-warning/15 text-warning" : "bg-danger/15 text-danger")}>
                 recall {s.retentionPct}%
               </span>
             ) : (
-              <span className="text-[11px] text-fg-faint">not revised yet</span>
+              <span className="text-xs text-fg-faint">not revised yet</span>
             )}
           </summary>
           <div className="border-t border-border p-4">

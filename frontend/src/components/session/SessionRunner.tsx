@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Flame, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { nextMilestone } from "@/lib/session";
 import type { InterviewQuestion, PracticeResult, TodayView } from "@/lib/types";
 import { Quiz } from "@/components/learn/Quiz";
 import { ReviewSession } from "@/components/revision/ReviewSession";
 import { QuestionRunner } from "@/components/interview/QuestionRunner";
+import { NoteDock } from "@/components/notes/NoteDock";
 import { Drill } from "./Drill";
 import { FocusHeader } from "./FocusHeader";
 import { PartStep, type PartContent } from "./PartStep";
@@ -16,7 +17,7 @@ import { WeekStrip } from "./WeekStrip";
 
 export type SessionStep =
   | { kind: "cards"; limit: number }
-  | { kind: "part"; slug: string; lessonTitle: string; part: PartContent }
+  | { kind: "part"; slug: string; lessonTitle: string; subject: string; part: PartContent }
   | { kind: "quiz"; slug: string; lessonTitle: string; questionCount: number; lastQuiz: { score: number; total: number } | null; codeHtml: Record<number, string> }
   | { kind: "drill"; drill: NonNullable<TodayView["drill"]> }
   | { kind: "explain"; question: InterviewQuestion };
@@ -32,10 +33,9 @@ export function SessionRunner({ steps: planned }: { steps: SessionStep[] }) {
     window.scrollTo(0, 0);
   };
 
-  return (
-    <>
-      <FocusHeader exitHref="/today" done={i} total={steps.length} label={step ? `${i + 1} of ${steps.length}` : "Done"} />
-      <main className="safe-bottom mx-auto max-w-3xl px-5 pt-6 pb-16 md:px-8 md:pt-10">
+  const lesson = steps.find((s) => s.kind === "part");
+  const content = (
+      <main className="safe-bottom mx-auto max-w-3xl px-5 pt-6 pb-24 md:px-8 md:pt-12">
         {!step && <Finished />}
         {step?.kind === "cards" && (
           <>
@@ -43,7 +43,7 @@ export function SessionRunner({ steps: planned }: { steps: SessionStep[] }) {
             <ReviewSession limit={step.limit} onDone={next} />
           </>
         )}
-        {step?.kind === "part" && <PartStep key={step.part.number} slug={step.slug} lessonTitle={step.lessonTitle} part={step.part} onDone={next} />}
+        {step?.kind === "part" && <PartStep key={step.part.number} slug={step.slug} part={step.part} onDone={next} />}
         {step?.kind === "quiz" && (
           <>
             <StepTitle title={`Quiz: ${step.lessonTitle}`} text="You have read the whole lesson. This closes it, and every question becomes a revision card." />
@@ -68,15 +68,23 @@ export function SessionRunner({ steps: planned }: { steps: SessionStep[] }) {
           </>
         )}
       </main>
-    </>
+  );
+
+  return (
+    <div data-subject={lesson?.subject}>
+      <FocusHeader exitHref="/today" done={i} total={steps.length} label={step?.kind === "part" ? step.lessonTitle : step ? `${i + 1} of ${steps.length}` : "Done"} />
+      {lesson ? (
+        <NoteDock topic={{ slug: lesson.slug, title: lesson.lessonTitle, subject: lesson.subject }} active={step?.kind === "part"} below="3.5rem">{content}</NoteDock>
+      ) : content}
+    </div>
   );
 }
 
 function StepTitle({ title, text }: { title: string; text: string }) {
   return (
     <div className="mb-6">
-      <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>
-      <p className="mt-1 text-fg-muted">{text}</p>
+      <h1 className="text-4xl leading-none md:text-5xl">{title}</h1>
+      <p className="mt-3 max-w-prose text-fg-muted">{text}</p>
     </div>
   );
 }
@@ -101,9 +109,8 @@ function Finished() {
 
   const goal = nextMilestone(today.streak);
   return (
-    <div className="mx-auto max-w-md pt-6 text-center">
-      <Flame className="mx-auto size-16 fill-streak text-streak" strokeWidth={1.5} />
-      <h1 className="mt-4 text-4xl font-bold">
+    <div className="mx-auto max-w-md pt-6">
+      <h1 className="title">
         {today.completed ? `${today.streak} day${today.streak === 1 ? "" : "s"}` : "Good work"}
       </h1>
       <p className="mt-2 text-fg-muted">
@@ -113,7 +120,7 @@ function Finished() {
             ? "Full session: you revised, learned, solved and explained. You are done for today."
             : `Today counts. ${goal - today.streak} more to reach ${goal} days.`}
       </p>
-      <div className="card mt-8 p-5"><WeekStrip week={today.week} /></div>
+      <div className="mt-10"><WeekStrip week={today.week} /></div>
       {today.learn && (
         <p className="mt-6 text-sm text-fg-muted">
           Next up: <strong className="text-fg">{today.learn.title}</strong>

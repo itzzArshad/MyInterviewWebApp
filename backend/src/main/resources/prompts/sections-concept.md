@@ -1,13 +1,8 @@
-## 1. What is this concept?  → plain-language definition, then a precise one; a small example
-## 2. Why was it introduced?  → the history / motivation
-## 3. What problem does it solve?  → concrete pain points it removes
-## 4. How did developers solve this before?  → the older approach and its drawbacks
-## 5. Understand it from first principles  → build the idea up from basics, step by step
-## 6. Internal working and implementation details  → what happens under the hood (JVM / library / framework internals), with a diagram
-## 7. Syntax and practical Java code examples  → runnable, realistic examples from simple to advanced
-## 8. Real-world backend development use cases  → where it appears in Spring Boot services, APIs, databases, production
-## 9. Common mistakes and misconceptions  → bugs and wrong mental models, with fixes
-## 10. Performance considerations and best practices  → costs, complexity, tuning, rules of thumb
-## 11. Interview questions and answers  → 6–10 questions from basic to senior level, each with key points and follow-ups (format below)
-## 12. Related concepts and dependencies  → what to learn before and after, and how they connect
-## 13. Summary and revision notes  → crisp bullet-point cheat sheet for quick revision
+## 1. What it is  → a plain definition in 2 sentences, then the smallest example that shows it
+## 2. Why it exists  → the problem you hit without it, and how it removes that problem
+## 3. How it works inside  → what really happens, step by step, as a numbered list; one small diagram if it helps
+## 4. Code you will write  → 1 or 2 realistic samples, each with one line on what to notice
+## 5. In a real backend  → 2 or 3 places it shows up in services, APIs or production
+## 6. Mistakes and costs  → 3 or 4 bullets: the mistake, what goes wrong, the fix; include performance only where it matters
+## 7. Interview questions  → exactly 4 questions, basic to senior (format below)
+## 8. Summary  → 5 to 7 one-line bullets I can revise from

@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { CornerDownLeft, Search } from "lucide-react";
+import { api } from "@/lib/api";
 import { NAV } from "@/lib/nav";
+import type { PathNode } from "@/lib/types";
 
 interface Entry {
   label: string;
@@ -12,22 +14,32 @@ interface Entry {
   href: string;
 }
 
-const ENTRIES: Entry[] = NAV.flatMap((n) => [
+const ENTRIES: Entry[] = NAV.filter((n) => n.available).flatMap((n) => [
   { label: n.label, hint: "Go to", href: n.href },
   ...(n.children ?? []).map((c) => ({ label: c.label, hint: n.label, href: c.href })),
 ]);
 
-/** Quick navigation (Ctrl/⌘+K). Phase 3 extends it to full-text search over notes and lessons. */
+/** Jump to any page or topic (Ctrl/⌘+K). */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
+  const [topics, setTopics] = useState<Entry[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? ENTRIES.filter((e) => `${e.label} ${e.hint}`.toLowerCase().includes(q)) : ENTRIES;
-  }, [query]);
+    return q ? [...ENTRIES, ...topics].filter((e) => `${e.label} ${e.hint}`.toLowerCase().includes(q)).slice(0, 30) : ENTRIES;
+  }, [query, topics]);
+
+  useEffect(() => {
+    if (!open || topics.length > 0) return;
+    api<PathNode[]>("/learn/tree")
+      .then((paths) =>
+        setTopics(paths.flatMap((p) => p.subjects.flatMap((s) => s.chapters.flatMap((c) => c.concepts.map((n) => ({ label: n.title, hint: c.title, href: `/learn/${n.slug}` })))))),
+      )
+      .catch(() => {}); // pages can still be found
+  }, [open, topics.length]);
 
   useEffect(() => {
     if (open) {
@@ -75,7 +87,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               }
               if (e.key === "Enter") go(results[index]);
             }}
-            placeholder="Jump to…"
+            placeholder="Find a topic or page"
             className="h-12 flex-1 bg-transparent text-base outline-none placeholder:text-fg-faint sm:text-sm"
           />
         </div>

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Explain practice" };
 
 export default function ExplainPage() {
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8 md:px-12 md:py-12">
+    <div className="mx-auto max-w-3xl px-5 py-8 md:px-8 md:py-14">
       <Suspense>
         <ExplainPractice />
       </Suspense>

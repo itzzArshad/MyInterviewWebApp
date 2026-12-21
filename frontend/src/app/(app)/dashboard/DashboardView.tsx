@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertTriangle, Bookmark, Flame, Gauge, Loader2, Target, TrendingUp } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { ConceptRef, Dashboard } from "@/lib/types";
-import { MasteryPill, ProgressBar } from "@/components/learn/badges";
 
 export function DashboardView() {
   const [data, setData] = useState<Dashboard | null>(null);
@@ -29,120 +28,73 @@ export function DashboardView() {
   }
 
   const { stats } = data;
-  const cards = [
-    { label: "Overall progress", value: `${stats.overallProgressPct}%`, sub: `${stats.conceptsCompleted} / ${stats.conceptsTotal} lessons`, icon: TrendingUp },
-    { label: "Streak", value: `${stats.streakDays} day${stats.streakDays === 1 ? "" : "s"}`, sub: "one rest day a week is fine", icon: Flame },
-    {
-      label: "Quiz average",
-      value: stats.quizAveragePct == null ? "—" : `${stats.quizAveragePct}%`,
-      sub: stats.quizzesTaken ? `last ${stats.quizzesTaken} quiz${stats.quizzesTaken === 1 ? "" : "zes"}` : "No quizzes yet",
-      icon: Gauge,
-    },
-    { label: "Interview readiness", value: `${stats.interviewReadinessPct}%`, sub: `${stats.dueForRevision} card${stats.dueForRevision === 1 ? "" : "s"} due for revision`, icon: Target },
+  const numbers = [
+    { value: `${stats.conceptsCompleted}`, label: `of ${stats.conceptsTotal} lessons finished` },
+    { value: `${stats.streakDays}`, label: `day${stats.streakDays === 1 ? "" : "s"} in a row` },
+    { value: stats.quizAveragePct == null ? "None" : `${stats.quizAveragePct}%`, label: stats.quizzesTaken ? `average over the last ${stats.quizzesTaken} quiz${stats.quizzesTaken === 1 ? "" : "zes"}` : "quizzes taken yet" },
+    { value: `${stats.interviewReadinessPct}%`, label: "ready for an interview" },
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8 md:px-12 md:py-12">
-      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-        Your progress
-      </h1>
-      <p className="mt-1 text-fg-muted">What you have built so far, and where to look next.</p>
+    <div className="mx-auto max-w-6xl px-5 py-8 md:px-8 md:py-14">
+      <h1 className="title">Progress</h1>
 
-      {/* Stats */}
-      <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map((c) => (
-          <div key={c.label} className="card p-4">
-            <div className="flex items-center gap-1.5 text-xs text-fg-muted">
-              <c.icon className="size-3.5" />
-              {c.label}
-            </div>
-            <div className="mt-2 text-xl font-semibold tracking-tight md:text-2xl">{c.value}</div>
-            <div className="mt-0.5 truncate text-xs text-fg-faint">{c.sub}</div>
+      <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+        {numbers.map((n) => (
+          <div key={n.label} className="flex flex-col-reverse justify-end border-t-4 border-fg pt-3">
+            <dt className="mt-1 text-fg-muted">{n.label}</dt>
+            <dd className="text-5xl font-extrabold tracking-tighter tabular-nums [font-stretch:86%] md:text-6xl">{n.value}</dd>
           </div>
         ))}
-      </section>
+      </dl>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-5">
-        {/* Subjects */}
-        <section className="lg:col-span-3">
-          <h2 className="mb-4 text-sm font-semibold text-fg-muted">Subjects</h2>
-          <ul className="space-y-4">
-            {data.subjects.map((s) => {
-              const pct = s.published ? Math.round((s.completed / s.published) * 100) : 0;
-              return (
-                <li key={s.slug}>
-                  <Link href={`/learn?subject=${s.slug}`} className="group block">
-                    <div className="mb-1.5 flex items-baseline justify-between text-sm">
-                      <span className="font-medium group-hover:underline">{s.title}</span>
-                      <span className="text-xs text-fg-faint">
-                        {s.published ? `${s.completed}/${s.published} lessons` : `${s.total} topics planned`}
-                      </span>
-                    </div>
-                    <ProgressBar value={pct} />
-                  </Link>
-                </li>
-              );
-            })}
+      <div className="mt-16 grid gap-14 lg:grid-cols-2">
+        <section>
+          <h2 className="mb-5 text-3xl">Your four subjects</h2>
+          <ul className="space-y-3">
+            {data.subjects.map((s) => (
+              <li key={s.slug} data-subject={s.slug}>
+                {/* The bar is the whole subject: solid is finished, tinted is ready to read. */}
+                <Link href={`/learn?subject=${s.slug}`} className="group block">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="text-lg font-bold underline-offset-4 group-hover:underline">{s.title}</span>
+                    <span className="text-sm text-fg-muted">{s.completed} finished, {s.published} added, {s.total} in all</span>
+                  </span>
+                  <span className="relative mt-1.5 block h-8 bg-bg-hover">
+                    <span className="absolute inset-y-0 left-0 bg-book opacity-35" style={{ width: `${(s.published / s.total) * 100}%` }} />
+                    <span className="absolute inset-y-0 left-0 bg-book" style={{ width: `${(s.completed / s.total) * 100}%` }} />
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
 
-        {/* Activity */}
-        <section className="lg:col-span-2">
-          <h2 className="mb-4 text-sm font-semibold text-fg-muted">Activity · last 16 weeks</h2>
+        <section>
+          <h2 className="mb-5 text-3xl">The last 16 weeks</h2>
           <Heatmap activity={data.activity} />
         </section>
-      </div>
 
-      {/* Weak areas & bookmarks */}
-      <div className="mt-10 grid gap-10 md:grid-cols-2">
-        <ConceptList
-          title="Weak areas"
-          icon={<AlertTriangle className="size-4 text-warning" />}
-          items={data.weakAreas}
-          empty="Nothing weak yet — take some quizzes to find out."
-          showMastery
-        />
-        <ConceptList
-          title="Bookmarked for revision"
-          icon={<Bookmark className="size-4 text-warning" />}
-          items={data.bookmarks}
-          empty="Bookmark difficult lessons to collect them here."
-          showMastery={false}
-        />
+        <TopicList title="Weak spots" items={data.weakAreas} empty="Nothing is weak yet. Quizzes will show where to look." showMastery />
+        <TopicList title="Bookmarked" items={data.bookmarks} empty="Bookmark a hard lesson and it waits here." />
       </div>
-
     </div>
   );
 }
 
-function ConceptList({
-  title,
-  icon,
-  items,
-  empty,
-  showMastery,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  items: ConceptRef[];
-  empty: string;
-  showMastery: boolean;
-}) {
+function TopicList({ title, items, empty, showMastery = false }: { title: string; items: ConceptRef[]; empty: string; showMastery?: boolean }) {
   return (
     <section>
-      <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-fg-muted">
-        {icon}
-        {title}
-      </h2>
+      <h2 className="mb-4 text-3xl">{title}</h2>
       {items.length === 0 ? (
-        <p className="text-sm text-fg-faint">{empty}</p>
+        <p className="text-fg-muted">{empty}</p>
       ) : (
-        <ul className="space-y-0.5">
+        <ul className="divide-y divide-border border-y border-border">
           {items.map((c) => (
             <li key={c.slug}>
-              <Link href={`/learn/${c.slug}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm transition hover:bg-bg-subtle">
-                <span className="flex-1 truncate">{c.title}</span>
-                {showMastery && <MasteryPill value={c.mastery} />}
+              <Link href={`/learn/${c.slug}`} className="flex items-center gap-3 py-3 font-semibold underline-offset-4 hover:underline">
+                <span className="flex-1">{c.title}</span>
+                {showMastery && <span className="text-fg-muted tabular-nums">{c.mastery}%</span>}
               </Link>
             </li>
           ))}
@@ -183,7 +135,7 @@ function Heatmap({ activity }: { activity: { date: string; completed: boolean }[
               <div
                 key={c.date}
                 title={c.future ? undefined : `${c.date}${c.done ? " · trained" : c.on ? " · opened" : ""}`}
-                className="aspect-square w-full rounded-[3px]"
+                className="aspect-square w-full"
                 style={{
                   background: c.future ? "transparent" : c.done ? "var(--heat-1)" : c.on ? "var(--heat-half)" : "var(--heat-0)",
                 }}
@@ -192,8 +144,8 @@ function Heatmap({ activity }: { activity: { date: string; completed: boolean }[
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-fg-faint">
-        {done.size} day{done.size === 1 ? "" : "s"} trained · {active.size} day{active.size === 1 ? "" : "s"} active
+      <p className="mt-3 text-fg-muted">
+        {done.size} day{done.size === 1 ? "" : "s"} trained, {active.size} day{active.size === 1 ? "" : "s"} opened
       </p>
     </div>
   );

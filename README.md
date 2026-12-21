@@ -60,7 +60,7 @@ You write lessons **in the app** — no files, no restarts:
 1. Open any topic (all 155 are listed in **[docs/TOPICS.md](docs/TOPICS.md)**) → **Copy prompt**.
    The master prompt ([docs/LESSON_PROMPT.md](docs/LESSON_PROMPT.md)) is filled in for that topic and uses the
    right section template (concept / LLD problem / HLD problem).
-2. Send it to ChatGPT or Claude and copy the **whole** answer with the chat's copy button.
+2. Send it to ChatGPT or Claude and press **Copy** on the single code block in the answer.
 3. **Add lesson** / **Edit** → paste → the editor checks it live (sections found, quiz questions by type, any
    problems with the exact question and line) → **Save lesson**.
 
@@ -75,14 +75,12 @@ permanent IDs for your progress — rename titles freely, never slugs. Bundled s
 
 Prompt templates: `backend/src/main/resources/prompts/` (`lesson-prompt.md` + `sections-*.md`).
 
-## Notes on any topic
+## Notes in your own words
 
-**Notes → New note** (or **Add a note** on any lesson page): type a topic and an optional focus → **Copy notes prompt** →
-ChatGPT / Claude → paste the whole answer → pick a folder and tags → **Save note**. The prompt
-(`backend/src/main/resources/prompts/note-prompt.md`) asks for front matter (title, summary, tags) and sections
-Overview → Key concepts → How it works → Examples → Pitfalls → Interview angle → Cheat sheet. Notes render exactly
-like lessons (highlighted code, tables, Mermaid, callouts such as `> **Tip:**`) and are organised in nested folders
-with tags, pins and favourites. Each note is saved in PostgreSQL and mirrored to `academy-content/notes/<folders>/<note>.md`.
+Notes are written by you, not by a chat. While reading a lesson press **Write a note**: a notebook page opens beside the
+lesson (a sheet on a phone) with five short prompts: *In my own words*, *How it works*, *Example*, *Where I slip* and
+*Remember this*. It saves while you type. **Notes** collects them in course order, each on one calm page, with search, pins
+and optional folders. Each note is saved in PostgreSQL and mirrored to `academy-content/notes/<folders>/<note>.md`.
 
 ## Deploying
 
@@ -95,7 +93,7 @@ See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — Vercel (`learn.arshadarif.i
 - [x] **Lesson authoring & deployment prep**: master prompt + 155-topic list, paste-to-lesson editor (CRUD, live validation,
   quiz from the pasted answer), GitHub mirror + restore, Mermaid diagrams, installable PWA, PostgreSQL everywhere, CI,
   Render/Vercel/Neon deployment config
-- [x] **Notes**: AI notes on any topic via a notes prompt, rendered like lessons, nested folders, tags, pins, favourites, search, linked to lessons, GitHub mirror
+- [x] **Notes**: your own words, written beside the lesson, autosaved, in course order, with folders, pins, search and a GitHub mirror
 - [ ] Phase 4 – GitHub Integration
 - [x] **Revision, Today and Interview training**: SM-2 spaced repetition (cards from quizzes, mistakes, lessons and interview practice), mistake journal, cheat sheets, a daily 4-step training session with an honest streak, interview bank from lesson Q&As, explain-out-loud practice with recording and key-point scoring, timed mock interviews with report cards, readiness per area
 - [x] **Guided sessions**: one Start button (5, 15 or 30 minutes) opens `/train`, lessons are read in 2-3 minute parts (`/learn/<slug>/read`, split in `frontend/src/lib/parts.ts`), one real activity makes the day count, one missed day per week is forgiven, and `/reminder` adds a daily calendar alert

@@ -38,12 +38,7 @@ export function LessonActions({ slug, initial }: { slug: string; initial: Progre
         type="button"
         onClick={() => update({ completed: !completed }, "complete")}
         disabled={busy !== null}
-        className={clsx(
-          "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-60",
-          completed
-            ? "border-success/40 bg-success/10 text-success"
-            : "border-border text-fg-muted hover:bg-bg-hover hover:text-fg",
-        )}
+        className={clsx("btn-sm", completed ? "btn-primary" : "btn-secondary")}
       >
         {busy === "complete" ? (
           <Loader2 className="size-4 animate-spin" />
@@ -52,26 +47,21 @@ export function LessonActions({ slug, initial }: { slug: string; initial: Progre
         ) : (
           <Circle className="size-4" />
         )}
-        {completed ? "Completed" : "Mark complete"}
+        {completed ? "Finished" : "Mark finished"}
       </button>
       <button
         type="button"
         onClick={() => update({ bookmarked: !progress.bookmarked }, "bookmark")}
         disabled={busy !== null}
         aria-pressed={progress.bookmarked}
-        className={clsx(
-          "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-60",
-          progress.bookmarked
-            ? "border-warning/40 bg-warning/10 text-warning"
-            : "border-border text-fg-muted hover:bg-bg-hover hover:text-fg",
-        )}
+        className={clsx("btn-ghost btn-sm", progress.bookmarked && "text-fg")}
       >
         {busy === "bookmark" ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (
           <Bookmark className={clsx("size-4", progress.bookmarked && "fill-current")} />
         )}
-        {progress.bookmarked ? "Bookmarked" : "Bookmark for revision"}
+        {progress.bookmarked ? "Bookmarked" : "Bookmark"}
       </button>
     </div>
   );

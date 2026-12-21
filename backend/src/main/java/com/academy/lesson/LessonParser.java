@@ -18,8 +18,8 @@ import java.util.regex.Pattern;
  * <pre>
  * ---                       optional YAML front matter (difficulty, minutes, summary, related)
  * ---
- * ## 1. …  ## 13. …         lesson body (Markdown)
- * ## 14. Quiz
+ * ## 1. …  ## 8. …          lesson body (Markdown)
+ * ## 9. Quiz
  * ~~~quiz                   YAML quiz block (``` fences also accepted)
  * questions: [...]
  * ~~~
@@ -38,6 +38,7 @@ public class LessonParser {
     private static final Pattern NUMBERED_H2 = Pattern.compile("^##\\s+(\\d{1,2})\\.\\s+.+$");
     private static final Pattern H2 = Pattern.compile("^##\\s+.+$");
     private static final Pattern TRAILING_QUIZ_HEADING = Pattern.compile("(?s)\\n*#{2,3}\\s*(?:\\d+\\.\\s*)?Quiz\\s*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern WRAPPER = Pattern.compile("^(`{3,}|~{3,})\\s*(markdown|md|text)?\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern LETTER = Pattern.compile("^\\(?([A-Za-z])[).:]?(?:\\s.*)?$");
 
     public record ParsedQuestion(String key, Type type, Difficulty difficulty, String prompt, String code,
@@ -73,7 +74,7 @@ public class LessonParser {
             return new ParsedLesson("", "", null, null, null, List.of(), List.of(), 0, List.of(),
                     List.of("The lesson is too long (" + raw.length() + " characters, max " + MAX_LENGTH + ")."), List.of());
         }
-        String source = normalise(raw);
+        String source = unwrap(normalise(raw));
         String text = source;
 
         // ---- front matter
@@ -368,6 +369,39 @@ public class LessonParser {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /**
+     * The prompt asks for the whole lesson in one long-fenced block. When the full message was copied instead of
+     * the block, take the block out and drop the chat's words around it. Never drops anything that looks like lesson.
+     */
+    static String unwrap(String s) {
+        String[] lines = s.split("\n", -1);
+        int open = -1;
+        for (int i = 0; i < lines.length && i <= 12; i++) {
+            if (WRAPPER.matcher(lines[i]).matches()) {
+                open = i;
+                break;
+            }
+            if (lines[i].equals("---") || lines[i].startsWith("#") || FENCE.matcher(lines[i]).matches()) return s;
+        }
+        if (open < 0) return s;
+        int first = open + 1;
+        while (first < lines.length && lines[first].isBlank()) first++;
+        if (first >= lines.length || !(lines[first].strip().equals("---") || lines[first].startsWith("#"))) return s;
+
+        String fence = lines[open].strip().replaceAll("[^`~].*$", "");
+        Pattern close = Pattern.compile("^" + Pattern.quote(fence.substring(0, 1)) + "{" + fence.length() + ",}\\s*$");
+        int end = lines.length;
+        for (int i = lines.length - 1; i > first; i--) {
+            String l = lines[i];
+            if (close.matcher(l).matches()) {
+                end = i;
+                break;
+            }
+            if (l.startsWith("#") || l.startsWith("~~~") || l.startsWith("```")) break; // lesson text: the wrapper was never closed
+        }
+        return String.join("\n", Arrays.copyOfRange(lines, first, end)).strip();
+    }
 
     /** Line endings, BOM, and a whole-answer ```markdown wrapper that chat UIs sometimes add. */
     public static String normalise(String raw) {

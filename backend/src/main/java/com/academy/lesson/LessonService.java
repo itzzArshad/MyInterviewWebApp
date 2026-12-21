@@ -38,16 +38,18 @@ public class LessonService {
     private final ConceptRepository concepts;
     private final ChapterRepository chapters;
     private final SubjectRepository subjects;
+    private final CurriculumIndex curriculum;
     private final LessonParser parser;
     private final LessonWriter writer;
     private final GitHubContentClient github;
     private final ResourceLoader resources;
 
-    public LessonService(ConceptRepository concepts, ChapterRepository chapters, SubjectRepository subjects,
+    public LessonService(ConceptRepository concepts, ChapterRepository chapters, SubjectRepository subjects, CurriculumIndex curriculum,
                          LessonParser parser, LessonWriter writer, GitHubContentClient github, ResourceLoader resources) {
         this.concepts = concepts;
         this.chapters = chapters;
         this.subjects = subjects;
+        this.curriculum = curriculum;
         this.parser = parser;
         this.writer = writer;
         this.github = github;
@@ -77,23 +79,52 @@ public class LessonService {
     @Transactional(readOnly = true)
     public Prompt prompt(String slug) {
         Located l = locate(slug);
-        String neighbours = concepts.findAllSummaries().stream()
-                .filter(s -> s.chapterId().equals(l.chapter().getId()) && !s.slug().equals(slug))
-                .map(ConceptSummary::title)
-                .collect(Collectors.joining(", "));
+        LessonKind kind = l.kind();
         String text = resource("prompts/lesson-prompt.md")
-                .replace("{{SECTIONS}}", resource(l.kind().sectionsResource()).strip())
+                .replace("{{SECTIONS}}", resource(kind.sectionsResource()).strip())
+                .replace("{{COURSE_MAP}}", courseMap(l))
+                .replace("{{WORDS}}", String.valueOf(kind.maxWords()))
+                .replace("{{CODE_LINES}}", String.valueOf(kind.maxCodeLines()))
+                .replace("{{QUIZ_NUMBER}}", String.valueOf(kind.sections() + 1))
                 .replace("{{TITLE}}", l.concept().getTitle())
                 .replace("{{SUBJECT}}", l.subject().getTitle())
                 .replace("{{CHAPTER}}", l.chapter().getTitle())
-                .replace("{{KIND}}", l.kind().label())
-                .replace("{{NEIGHBOURS}}", neighbours.isBlank() ? "(none)" : neighbours);
-        return new Prompt(slug, l.kind().name(), text);
+                .replace("{{KIND}}", kind.label());
+        return new Prompt(slug, kind.name(), text);
+    }
+
+    /**
+     * Tells the chat what the course already covers, so it teaches only this topic. Topics of this subject are
+     * listed one by one (grouped by chapter); other subjects only by name, to keep the prompt short.
+     */
+    private String courseMap(Located l) {
+        CurriculumIndex.Snapshot index = curriculum.load();
+        Long id = l.concept().getId();
+        List<String> before = new ArrayList<>(), after = new ArrayList<>();
+        boolean passed = false;
+        for (Subject s : index.subjects()) {
+            if (!s.getId().equals(l.subject().getId())) {
+                (passed ? after : before).add("- " + s.getTitle() + " (the whole subject)");
+                continue;
+            }
+            Map<String, List<String>> chapterBefore = new LinkedHashMap<>(), chapterAfter = new LinkedHashMap<>();
+            for (CurriculumIndex.Topic t : index.inSubject(s.getSlug())) {
+                if (t.id().equals(id)) {
+                    passed = true;
+                    continue;
+                }
+                (passed ? chapterAfter : chapterBefore).computeIfAbsent(t.chapterTitle(), k -> new ArrayList<>()).add(t.title());
+            }
+            chapterBefore.forEach((chapter, titles) -> before.add("- " + chapter + ": " + String.join(", ", titles)));
+            chapterAfter.forEach((chapter, titles) -> after.add("- " + chapter + ": " + String.join(", ", titles)));
+        }
+        return "Topics that come BEFORE this one:\n" + (before.isEmpty() ? "- none, this is my first topic" : String.join("\n", before))
+                + "\n\nTopics that come LATER, each with its own lesson:\n" + (after.isEmpty() ? "- none, this is the last topic" : String.join("\n", after));
     }
 
     public Preview preview(String slug, String markdown) {
-        locate(slug); // 404 for unknown topics
-        return toPreview(parser.parse(markdown, LessonKind.SECTIONS));
+        LessonKind kind = locate(slug).kind(); // 404 for unknown topics
+        return toPreview(parser.parse(markdown, kind.sections()), kind);
     }
 
     // ---------------------------------------------------------------- write
@@ -101,7 +132,7 @@ public class LessonService {
     @Transactional
     public SaveResult save(String slug, String markdown) {
         Located l = locate(slug);
-        ParsedLesson parsed = parser.parse(markdown, LessonKind.SECTIONS);
+        ParsedLesson parsed = parser.parse(markdown, l.kind().sections());
         if (!parsed.valid()) {
             ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY,
                     "The lesson has " + parsed.errors().size() + " problem(s). Fix them and save again.");
@@ -189,7 +220,7 @@ public class LessonService {
                 if (!path.equalsIgnoreCase("README.md")) messages.add(path + ": skipped (no topic with slug '" + slug + "')");
                 continue;
             }
-            ParsedLesson parsed = parser.parse(github.read(path), LessonKind.SECTIONS);
+            ParsedLesson parsed = parser.parse(github.read(path), 0);
             if (!parsed.valid()) {
                 failed++;
                 messages.add(path + ": " + String.join("; ", parsed.errors()));
@@ -237,10 +268,10 @@ public class LessonService {
         return new SyncView(upToDate ? "SYNCED" : "NOT_SYNCED", c.getGithubPath(), url, c.getGithubSyncedAt(), null);
     }
 
-    private Preview toPreview(ParsedLesson p) {
+    private Preview toPreview(ParsedLesson p, LessonKind kind) {
         Map<String, Long> byType = p.questions().stream()
                 .collect(Collectors.groupingBy(q -> q.type().name(), TreeMap::new, Collectors.counting()));
-        return new Preview(p.valid(), p.difficulty(), p.minutes(), p.summary(), p.numberedSections(), LessonKind.SECTIONS,
+        return new Preview(p.valid(), p.difficulty(), p.minutes(), p.summary(), p.numberedSections(), kind.sections(),
                 p.questions().size(), byType, p.body(), p.errors(), p.warnings());
     }
 

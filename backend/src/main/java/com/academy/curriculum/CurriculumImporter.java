@@ -141,7 +141,7 @@ public class CurriculumImporter implements SmartInitializingSingleton {
         }
 
         String raw = read(seed);
-        ParsedLesson parsed = parser.parse(raw, LessonKind.SECTIONS);
+        ParsedLesson parsed = parser.parse(raw, LessonKind.CONCEPT.sections());
         if (LessonWriter.hash(parsed.source()).equals(concept.getContentHash()) && concept.getStatus() == Concept.Status.PUBLISHED) {
             concepts.save(concept);
             return;

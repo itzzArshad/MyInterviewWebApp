@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
  * Copies the master prompt for this topic. The prompt is fetched up-front so the click handler
  * can write to the clipboard synchronously — iOS Safari rejects clipboard writes after an await.
  */
-export function CopyPromptButton({ slug, className, label = "Copy prompt" }: { slug: string; className?: string; label?: string }) {
+export function CopyPromptButton({ slug, className, label = "Copy prompt", primary = false }: { slug: string; className?: string; label?: string; primary?: boolean }) {
   const [prompt, setPrompt] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const [show, setShow] = useState(false);
@@ -38,8 +38,7 @@ export function CopyPromptButton({ slug, className, label = "Copy prompt" }: { s
           onClick={copy}
           disabled={!prompt}
           className={clsx(
-            "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-60",
-            state === "copied" ? "border-success/40 bg-success/10 text-success" : "border-border hover:bg-bg-hover",
+            primary ? "btn-primary" : "btn-secondary btn-sm",
           )}
         >
           {!prompt && state !== "failed" ? (
@@ -51,7 +50,7 @@ export function CopyPromptButton({ slug, className, label = "Copy prompt" }: { s
           )}
           {state === "copied" ? "Prompt copied" : label}
         </button>
-        <button type="button" onClick={() => setShow((s) => !s)} className="text-xs text-fg-faint hover:text-fg">
+        <button type="button" onClick={() => setShow((s) => !s)} className="px-1 py-2 text-sm text-fg-muted underline underline-offset-4 hover:text-fg">
           {show ? "Hide prompt" : "View prompt"}
         </button>
       </div>

@@ -23,12 +23,12 @@ const components: Components = {
 /**
  * Server-rendered Markdown: GitHub-flavoured (tables, task lists, strikethrough),
  * heading anchors, and Shiki syntax highlighting with light + dark themes.
- * Shared by lessons now and by notes / GitHub files in later phases.
+ * Shared by lessons and notes; `note` sets your own notes in the notes face.
  */
-export async function Markdown({ source }: { source: string }) {
+export async function Markdown({ source, note = false }: { source: string; note?: boolean }) {
   const highlighter = await getHighlighter();
   return (
-    <div className="md">
+    <div className={note ? "md md-note min-w-0" : "md"}>
       <MarkdownAsync
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[

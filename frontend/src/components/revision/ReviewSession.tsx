@@ -126,7 +126,7 @@ export function ReviewSession({ limit = 20, onDone }: { limit?: number; onDone?:
             <>
               <CheckCircle2 className="mx-auto size-8 text-success" />
               <p className="mt-2 font-medium">{doneNow} reviewed — {stats.dueNow} more due</p>
-              <button onClick={load} className="mt-4 rounded-lg bg-accent-strong px-4 py-2 text-sm font-medium text-white">Continue</button>
+              <button onClick={load} className="btn-primary mt-4">Continue</button>
             </>
           ) : (
             <>
@@ -180,15 +180,15 @@ export function ReviewSession({ limit = 20, onDone }: { limit?: number; onDone?:
         )}
 
         {!revealed ? (
-          <button onClick={() => setRevealed(true)} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg">
-            <Eye className="size-4" /> Show answer <kbd className="hidden text-[10px] opacity-60 md:inline">Space</kbd>
+          <button onClick={() => setRevealed(true)} className="mt-5 btn-primary">
+            <Eye className="size-4" /> Show answer <kbd className="hidden text-xs opacity-60 md:inline">Space</kbd>
           </button>
         ) : (
           <div className="mt-5 space-y-4 border-t border-border pt-5">
             {card.answer && <p className="text-sm"><span className="text-fg-faint">Answer: </span><strong>{card.answer}</strong></p>}
             {card.keyPoints.length > 0 && (
               <div>
-                <p className="mb-1.5 text-xs font-semibold tracking-wide text-fg-faint uppercase">Did you cover</p>
+                <p className="mb-1.5 text-sm font-bold">Did you cover</p>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   {card.keyPoints.map((k, idx) => <li key={idx}><InlineMarkdown>{k}</InlineMarkdown></li>)}
                 </ul>
@@ -196,7 +196,7 @@ export function ReviewSession({ limit = 20, onDone }: { limit?: number; onDone?:
             )}
             {card.explanation && (
               <details open={card.type !== "EXPLAIN"} className="rounded-lg bg-bg-subtle p-3 text-sm">
-                <summary className="cursor-pointer text-xs font-semibold tracking-wide text-fg-faint uppercase">
+                <summary className="cursor-pointer text-sm font-bold">
                   {card.type === "EXPLAIN" ? "Revision notes" : "Explanation"}
                 </summary>
                 <InlineMarkdown className="mt-2">{card.explanation}</InlineMarkdown>
@@ -217,7 +217,7 @@ export function ReviewSession({ limit = 20, onDone }: { limit?: number; onDone?:
                     )}
                   >
                     {g.label}
-                    <span className="block text-[11px] font-normal opacity-70">{card.nextIntervals[String(g.value)]}</span>
+                    <span className="block text-xs font-normal opacity-70">{card.nextIntervals[String(g.value)]}</span>
                   </button>
                 ))}
               </div>
