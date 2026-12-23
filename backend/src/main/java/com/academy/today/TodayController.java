@@ -1,6 +1,7 @@
 package com.academy.today;
 
 import com.academy.auth.CurrentUser;
+import com.academy.lesson.NewLessonImporter;
 import org.springframework.security.core.Authentication;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -14,10 +15,12 @@ public class TodayController {
 
     private final TodayService today;
     private final CurrentUser currentUser;
+    private final NewLessonImporter newLessons;
 
-    public TodayController(TodayService today, CurrentUser currentUser) {
+    public TodayController(TodayService today, CurrentUser currentUser, NewLessonImporter newLessons) {
         this.today = today;
         this.currentUser = currentUser;
+        this.newLessons = newLessons;
     }
 
     public record GoalRequest(@Min(1) @Max(7) int days) {
@@ -31,6 +34,8 @@ public class TodayController {
 
     @GetMapping
     public TodayService.TodayView get(Authentication auth) {
-        return today.today(currentUser.require(auth));
+        TodayService.TodayView view = today.today(currentUser.require(auth));
+        newLessons.checkSoon();
+        return view;
     }
 }
