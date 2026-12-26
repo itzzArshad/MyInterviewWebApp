@@ -1,0 +1,5 @@
+- My course uses Spring Boot 3.5; Spring Cloud 2025.0 fits it.
+- Server: `spring-cloud-config-server`, `@EnableConfigServer`, `spring.cloud.config.server.git.uri`, port 8888 by custom. URLs look like `/{application}/{profile}/{label}`.
+- Client: `spring-cloud-starter-config` and `spring.config.import=configserver:http://localhost:8888` (Boot 2.4+). With `optional:configserver:…` the application also starts when the server is down. `bootstrap.yml` is the old way: one sentence at most.
+- A change in git does not reach running applications by itself. `POST /actuator/refresh` (must be exposed and protected) rebinds `@ConfigurationProperties` beans and re-creates `@RefreshScope` beans; a plain `@Value` field in a normal singleton keeps the old value. Spring Cloud Bus sends the refresh to all instances.
+- Secrets: do not store them in plain text in git; use `{cipher}` values or a secret store such as Vault. On Kubernetes, ConfigMaps and Secrets are a common alternative, and a Secret is only base64-encoded unless encryption is switched on.

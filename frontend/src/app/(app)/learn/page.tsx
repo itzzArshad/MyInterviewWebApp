@@ -5,6 +5,7 @@ import { Bookmark, ChevronDown } from "lucide-react";
 import { serverApi } from "@/lib/server-api";
 import type { PathNode } from "@/lib/types";
 import { ProgressBar, StatusIcon } from "@/components/learn/badges";
+import { ScrollToCurrent } from "@/components/learn/ScrollToCurrent";
 
 export const metadata: Metadata = { title: "Learn" };
 
@@ -30,6 +31,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
             {s.title}
           </Link>
         ))}
+        <ScrollToCurrent current={current.slug} />
       </nav>
       <p className="mt-5 text-sm text-fg-muted">{current.completed} of {current.total} topics finished</p>
       <ProgressBar value={current.total ? (current.completed / current.total) * 100 : 0} className="mt-2.5" />

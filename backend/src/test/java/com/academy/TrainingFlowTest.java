@@ -249,7 +249,7 @@ class TrainingFlowTest {
         JsonNode hub = get("/api/interview/hub");
         assertThat(hub.get("recentMocks")).hasSize(1);
         JsonNode readiness = hub.get("readiness");
-        assertThat(readiness.get("areas")).hasSize(4);
+        assertThat(readiness.get("areas")).hasSize(5);
         assertThat(readiness.get("areas").get(0).get("subjectSlug").asText()).isEqualTo("java");
         assertThat(readiness.get("areas").get(0).get("deliveryPct").asInt()).isGreaterThanOrEqualTo(0);
     }

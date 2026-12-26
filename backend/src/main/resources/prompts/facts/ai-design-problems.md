@@ -1,0 +1,3 @@
+- Design around the parts that are special here: slow and costly model calls (seconds, not milliseconds), streaming to the client, token budgets per user or team, provider limits and outages, evaluation before release, prompt injection, and access rights applied in retrieval and in tools.
+- Everything else is an ordinary backend: queues, caches, databases, authentication, rate limits. State assumptions for every number and call it an assumption.
+- Stay independent of a provider and quote no model names, prices or context sizes.

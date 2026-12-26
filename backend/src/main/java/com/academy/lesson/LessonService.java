@@ -83,6 +83,7 @@ public class LessonService {
         String text = resource("prompts/lesson-prompt.md")
                 .replace("{{SECTIONS}}", resource(kind.sectionsResource()).strip())
                 .replace("{{COURSE_MAP}}", courseMap(l))
+                .replace("{{FACTS}}", LessonFacts.of(l.subject().getSlug(), l.chapter().getSlug(), l.concept().getSlug()))
                 .replace("{{WORDS}}", String.valueOf(kind.maxWords()))
                 .replace("{{CODE_LINES}}", String.valueOf(kind.maxCodeLines()))
                 .replace("{{QUIZ_NUMBER}}", String.valueOf(kind.sections() + 1))

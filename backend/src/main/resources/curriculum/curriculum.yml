@@ -198,10 +198,14 @@ paths:
             title: Microservices and Resilience
             concepts:
               - microservices-architecture: Microservices architecture
+              - service-boundaries-ddd: Service boundaries and bounded contexts (DDD)
               - service-discovery: Service discovery
+              - centralized-configuration: Centralised configuration (Spring Cloud Config)
               - api-gateway: API gateways
+              - feign-grpc: "Calling other services: HTTP clients, OpenFeign and gRPC"
               - distributed-transactions: Distributed transactions and sagas
               - event-driven-architecture: Event-driven architecture
+              - cqrs-event-sourcing: CQRS and event sourcing
               - retries-circuit-breakers: Retries and circuit breakers
               - observability: "Observability: logs, metrics and traces"
           - slug: delivery
@@ -263,3 +267,57 @@ paths:
               - hld-ecommerce: E-commerce backend
               - hld-ride-booking: Ride booking system
               - hld-rate-limiter: Distributed rate limiter
+
+      # ------------------------------------------------------------------ AI ENGINEERING
+      - slug: ai
+        title: AI Engineering
+        description: Building real AI features in Java backends, from how models work to agents in production.
+        chapters:
+          - slug: ai-foundations
+            title: AI Foundations
+            concepts:
+              - llm-basics: How large language models work
+              - tokens-context-window: Tokens, context windows and cost
+              - choosing-a-model: Choosing a model
+              - prompt-engineering: Prompt engineering
+              - embeddings: Embeddings and similarity search
+          - slug: spring-ai
+            title: Spring AI
+            concepts:
+              - spring-ai-introduction: Spring AI setup and your first call
+              - chat-client: ChatClient and prompt templates
+              - structured-output: "Structured output: answers as Java objects"
+              - streaming-responses: Streaming answers
+              - tool-calling: "Tool calling: letting a model use your Java methods"
+              - ai-advisors: Advisors
+              - conversation-memory: Conversation memory with sessions
+              - langchain4j: LangChain4j compared with Spring AI
+          - slug: rag
+            title: Retrieval-Augmented Generation (RAG)
+            concepts:
+              - rag-fundamentals: RAG fundamentals
+              - vector-databases: Vector databases and pgvector
+              - document-ingestion-chunking: Document ingestion and chunking
+              - rag-spring-ai: Building RAG with Spring AI
+              - rag-quality: "Better retrieval: hybrid search, query rewriting and re-ranking"
+          - slug: agents-mcp
+            title: Agents and MCP
+            concepts:
+              - ai-workflow-patterns: AI workflow patterns
+              - ai-agents: AI agents
+              - mcp-fundamentals: Model Context Protocol (MCP)
+              - mcp-spring: Building MCP servers and clients with Spring AI
+          - slug: ai-production
+            title: AI in Production
+            concepts:
+              - ai-testing-evaluation: Testing and evaluating AI features
+              - ai-security: "AI security: prompt injection and the OWASP LLM Top 10"
+              - ai-guardrails-privacy: Guardrails and data privacy
+              - ai-cost-reliability: "Cost, latency and reliability: caching, timeouts and fallbacks"
+              - ai-observability: Observability for AI calls
+              - ai-coding-assistants: Working well with AI coding assistants
+          - slug: ai-design-problems
+            title: AI System Design Problems
+            concepts:
+              - hld-ai-support-assistant: AI customer support assistant
+              - hld-ai-gateway: AI gateway shared by many teams

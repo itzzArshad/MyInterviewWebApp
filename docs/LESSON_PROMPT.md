@@ -25,6 +25,9 @@ Lessons made with the older, longer prompt keep working as they are.
 **LLD and HLD problems** use different section lists; the in-app **Copy prompt** switches automatically. The templates are in
 `backend/src/main/resources/prompts/` (`sections-concept.md`, `sections-lld.md`, `sections-hld.md`); the limits are in `LessonKind.java`.
 
+**Topics that change fast** (Spring AI, MCP, Spring Cloud) also get a list of checked facts: versions, API names and deprecations.
+They live in `backend/src/main/resources/prompts/facts/`, one file per subject, chapter or topic slug. Update them when a new version comes out.
+
 ## The prompt (concept lessons)
 
 ``````text

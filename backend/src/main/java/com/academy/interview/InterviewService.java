@@ -204,7 +204,7 @@ public class InterviewService {
 
     // ================================================================ mock interviews
 
-    /** Plans a balanced round: 2 Java, 1 Spring, 1 backend, 1 debugging scenario, 1 design — filled from what exists. */
+    /** Plans a balanced round: 2 Java, 1 Spring, 1 backend, 1 debugging scenario, 1 design or AI — filled from what exists. */
     @Transactional
     public MockView createMock(Long userId) {
         CurriculumIndex.Snapshot idx = index.load();
@@ -225,7 +225,9 @@ public class InterviewService {
         take(plan, open, "spring", 1, usedConcepts);
         take(plan, open, "backend", 1, usedConcepts);
         take(plan, scenarios, null, 1, usedConcepts);
-        take(plan, open, "system-design", 1, usedConcepts);
+        if (rnd.nextBoolean() || take(plan, open, "ai", 1, usedConcepts) == 0) {
+            take(plan, open, "system-design", 1, usedConcepts);
+        }
         // Fill gaps (early on most lessons are Core Java) — prefer new concepts, then anything left.
         while (plan.size() < 6 && take(plan, open, null, 1, usedConcepts) + take(plan, scenarios, null, 1, usedConcepts) > 0) {
             // keep filling

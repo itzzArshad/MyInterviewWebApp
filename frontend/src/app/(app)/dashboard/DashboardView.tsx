@@ -50,7 +50,7 @@ export function DashboardView() {
 
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         <section className="card p-5 md:p-6">
-          <h2 className="mb-4 text-lg">Your four subjects</h2>
+          <h2 className="mb-4 text-lg">Your subjects</h2>
           <ul className="space-y-4">
             {data.subjects.map((s) => (
               <li key={s.slug}>

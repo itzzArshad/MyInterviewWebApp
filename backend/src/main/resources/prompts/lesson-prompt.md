@@ -12,7 +12,7 @@ STAY ON THIS TOPIC
 - Topics that come BEFORE: I know them. Use them freely, without defining them.
 - Topics that come LATER: do not teach them. If one is unavoidable, give it half a sentence and write "(later lesson)".
 - No history lessons, no "related concepts" section, no introduction, no closing remarks.
-
+{{FACTS}}
 LENGTH — short is the point
 - At most {{WORDS}} words in total, not counting code and the quiz. Going over is a failure; cut before you write more.
 - Short sentences, everyday words. Say each thing once. Prefer a list, a small table or a tiny example to a paragraph.

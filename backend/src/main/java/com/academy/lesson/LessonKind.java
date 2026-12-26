@@ -44,7 +44,7 @@ public enum LessonKind {
     public static LessonKind forChapter(String chapterSlug) {
         return switch (chapterSlug) {
             case "lld-problems" -> LLD_PROBLEM;
-            case "hld-problems" -> HLD_PROBLEM;
+            case "hld-problems", "ai-design-problems" -> HLD_PROBLEM;
             default -> CONCEPT;
         };
     }

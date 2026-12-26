@@ -33,6 +33,14 @@ class LessonDeskTest {
     }
 
     @Test
+    void fastChangingTopicsCarryCheckedFacts() throws Exception {
+        assertThat(LessonDesk.prompt("tool-calling")).contains("CHECKED FACTS", "Spring AI 2.1", "@ToolParam").doesNotContain("TokenTextSplitter");
+        assertThat(LessonDesk.prompt("feign-grpc")).contains("CHECKED FACTS", "feature-complete");
+        assertThat(LessonDesk.prompt("operators")).doesNotContain("CHECKED FACTS");
+        assertThat(LessonDesk.prompt("hld-ai-gateway")).contains("Lesson type: High-level design problem");
+    }
+
+    @Test
     void checkNamesEveryProblem() throws Exception {
         Path file = content.resolve("java/fundamentals/operators.md");
         Files.createDirectories(file.getParent());
