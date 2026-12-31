@@ -63,7 +63,7 @@ class LearnAndQuizFlowTest {
         assertThat(java.get("slug").asText()).isEqualTo("java");
         assertThat(java.get("published").asInt()).isGreaterThanOrEqualTo(4);
         assertThat(java.get("total").asInt()).isGreaterThan(java.get("published").asInt());
-        assertThat(tree.get(0).get("subjects")).hasSize(5);
+        assertThat(tree.get(0).get("subjects")).hasSize(7);
 
         // every published lesson has the 13 structured sections and a quiz
         for (Concept c : concepts.findAll()) {

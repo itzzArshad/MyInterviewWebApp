@@ -204,7 +204,7 @@ public class InterviewService {
 
     // ================================================================ mock interviews
 
-    /** Plans a balanced round: 2 Java, 1 Spring, 1 backend, 1 debugging scenario, 1 design or AI — filled from what exists. */
+    /** Plans a balanced round: 2 Java, 1 Spring, 1 backend, SQL or operating systems, 1 debugging scenario, 1 design or AI — filled from what exists. */
     @Transactional
     public MockView createMock(Long userId) {
         CurriculumIndex.Snapshot idx = index.load();
@@ -223,7 +223,7 @@ public class InterviewService {
         Set<Long> usedConcepts = new HashSet<>();
         take(plan, open, "java", 2, usedConcepts);
         take(plan, open, "spring", 1, usedConcepts);
-        take(plan, open, "backend", 1, usedConcepts);
+        takeOneOf(plan, open, List.of("backend", "sql", "os"), rnd, usedConcepts);
         take(plan, scenarios, null, 1, usedConcepts);
         if (rnd.nextBoolean() || take(plan, open, "ai", 1, usedConcepts) == 0) {
             take(plan, open, "system-design", 1, usedConcepts);
@@ -243,6 +243,15 @@ public class InterviewService {
         List<PlanEntry> entries = plan.stream().map(e -> new PlanEntry(e.key(), e.autoGraded() ? OPTION_LIMIT_SEC : OPEN_LIMIT_SEC)).toList();
         MockSession s = mocks.save(new MockSession(userId, toJson(entries)));
         return new MockView(s.getId(), s.getStartedAt(), null, plan.stream().map(this::toQuestion).toList(), List.of());
+    }
+
+    /** One question from a random subject of the group; subjects without questions yet are skipped. */
+    private void takeOneOf(List<Entry> plan, List<Entry> pool, List<String> group, Random rnd, Set<Long> usedConcepts) {
+        List<String> order = new ArrayList<>(group);
+        Collections.shuffle(order, rnd);
+        for (String subject : order) {
+            if (take(plan, pool, subject, 1, usedConcepts) > 0) return;
+        }
     }
 
     private int take(List<Entry> plan, List<Entry> pool, String subject, int n, Set<Long> usedConcepts) {

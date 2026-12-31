@@ -53,6 +53,8 @@ export const NAV: NavItem[] = [
       { label: "Core Java", href: "/learn?subject=java" },
       { label: "Spring & Spring Boot", href: "/learn?subject=spring" },
       { label: "Backend Engineering", href: "/learn?subject=backend" },
+      { label: "SQL", href: "/learn?subject=sql" },
+      { label: "Operating Systems", href: "/learn?subject=os" },
       { label: "System Design", href: "/learn?subject=system-design" },
       { label: "AI Engineering", href: "/learn?subject=ai" },
     ],

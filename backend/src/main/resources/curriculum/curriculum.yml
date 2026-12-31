@@ -217,6 +217,84 @@ paths:
               - cloud-fundamentals: Cloud fundamentals
               - deployment-monitoring: Deployment and monitoring
 
+      # ------------------------------------------------------------------ SQL
+      - slug: sql
+        title: SQL
+        description: Writing queries interviewers ask for, and understanding what the database does with them.
+        chapters:
+          - slug: sql-foundations
+            title: SQL Foundations
+            concepts:
+              - sql-commands: DDL, DML, DCL and TCL commands
+              - keys-constraints: Keys and constraints
+              - sql-nulls: NULL and three-valued logic
+          - slug: sql-querying
+            title: Writing Queries
+            concepts:
+              - sql-execution-order: The order a query really runs in
+              - sql-joins: Joins
+              - sql-group-by: GROUP BY, HAVING and aggregate functions
+              - sql-subqueries: Subqueries and EXISTS
+              - sql-set-operations: UNION, INTERSECT and EXCEPT
+              - sql-ctes: Common table expressions and recursive queries
+              - sql-window-functions: Window functions
+          - slug: sql-interview-queries
+            title: Interview Queries
+            concepts:
+              - sql-nth-highest: Nth highest salary and top N per group
+              - sql-duplicates: Finding and deleting duplicate rows
+              - sql-running-totals-gaps: Running totals, gaps and consecutive rows
+          - slug: sql-beyond-queries
+            title: Beyond Queries
+            concepts:
+              - sql-views: Views and materialized views
+              - sql-procedures-triggers: Stored procedures, functions and triggers
+              - sql-locking-mvcc: Locks, deadlocks and MVCC
+              - sql-injection: SQL injection and prepared statements
+
+      # ------------------------------------------------------------------ OPERATING SYSTEMS
+      - slug: os
+        title: Operating Systems
+        description: What happens underneath your Java process, from CPU and memory to files and locks.
+        chapters:
+          - slug: os-processes
+            title: Processes and Threads
+            concepts:
+              - os-overview: What an operating system does
+              - kernel-user-mode: Kernel mode, user mode and system calls
+              - os-processes-lifecycle: Processes and their lifecycle
+              - process-vs-thread: Process vs thread
+              - context-switching: Context switching
+              - inter-process-communication: Inter-process communication
+              - cpu-scheduling: CPU scheduling algorithms
+          - slug: os-synchronization
+            title: Synchronization and Deadlocks
+            concepts:
+              - race-conditions: Race conditions and critical sections
+              - mutex-semaphore: Mutexes, semaphores and monitors
+              - classic-sync-problems: Producer-consumer, readers-writers and dining philosophers
+              - os-deadlocks: Deadlocks and the four conditions
+              - deadlock-handling: Preventing, avoiding and detecting deadlocks
+          - slug: os-memory
+            title: Memory Management
+            concepts:
+              - memory-allocation: Memory allocation and fragmentation
+              - paging-segmentation: Paging and segmentation
+              - virtual-memory: Virtual memory, page faults and thrashing
+              - page-replacement: Page replacement algorithms
+              - cpu-cache-locality: CPU caches and locality
+          - slug: os-storage
+            title: Files and I/O
+            concepts:
+              - file-systems: File systems and inodes
+              - disk-scheduling: Disk scheduling
+              - io-models: Blocking, non-blocking and asynchronous I/O
+          - slug: os-linux
+            title: Linux for Backend Developers
+            concepts:
+              - linux-commands: Linux commands every backend developer uses
+              - linux-permissions-signals: Permissions, processes and signals
+
       # ------------------------------------------------------------------ SYSTEM DESIGN
       - slug: system-design
         title: System Design

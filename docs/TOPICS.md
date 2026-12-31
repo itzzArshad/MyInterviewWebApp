@@ -6,7 +6,7 @@ which fills in the topic, its chapter and the right section template for you.
 
 App URL for a topic: `https://learn.arshadarif.in/learn/<slug>` · editor: `…/learn/<slug>/edit`
 
-**189 topics.** The app shows which of them already have a lesson.
+**228 topics.** The app shows which of them already have a lesson.
 
 ## Core Java
 
@@ -251,6 +251,98 @@ Networking, APIs, databases, messaging and distributed-systems building blocks.
 | 125 | Cloud fundamentals | `cloud-fundamentals` | Concept |
 | 126 | Deployment and monitoring | `deployment-monitoring` | Concept |
 
+## SQL
+
+Writing queries interviewers ask for, and understanding what the database does with them.
+
+### SQL Foundations
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 127 | DDL, DML, DCL and TCL commands | `sql-commands` | Concept |
+| 128 | Keys and constraints | `keys-constraints` | Concept |
+| 129 | NULL and three-valued logic | `sql-nulls` | Concept |
+
+### Writing Queries
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 130 | The order a query really runs in | `sql-execution-order` | Concept |
+| 131 | Joins | `sql-joins` | Concept |
+| 132 | GROUP BY, HAVING and aggregate functions | `sql-group-by` | Concept |
+| 133 | Subqueries and EXISTS | `sql-subqueries` | Concept |
+| 134 | UNION, INTERSECT and EXCEPT | `sql-set-operations` | Concept |
+| 135 | Common table expressions and recursive queries | `sql-ctes` | Concept |
+| 136 | Window functions | `sql-window-functions` | Concept |
+
+### Interview Queries
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 137 | Nth highest salary and top N per group | `sql-nth-highest` | Concept |
+| 138 | Finding and deleting duplicate rows | `sql-duplicates` | Concept |
+| 139 | Running totals, gaps and consecutive rows | `sql-running-totals-gaps` | Concept |
+
+### Beyond Queries
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 140 | Views and materialized views | `sql-views` | Concept |
+| 141 | Stored procedures, functions and triggers | `sql-procedures-triggers` | Concept |
+| 142 | Locks, deadlocks and MVCC | `sql-locking-mvcc` | Concept |
+| 143 | SQL injection and prepared statements | `sql-injection` | Concept |
+
+## Operating Systems
+
+What happens underneath your Java process, from CPU and memory to files and locks.
+
+### Processes and Threads
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 144 | What an operating system does | `os-overview` | Concept |
+| 145 | Kernel mode, user mode and system calls | `kernel-user-mode` | Concept |
+| 146 | Processes and their lifecycle | `os-processes-lifecycle` | Concept |
+| 147 | Process vs thread | `process-vs-thread` | Concept |
+| 148 | Context switching | `context-switching` | Concept |
+| 149 | Inter-process communication | `inter-process-communication` | Concept |
+| 150 | CPU scheduling algorithms | `cpu-scheduling` | Concept |
+
+### Synchronization and Deadlocks
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 151 | Race conditions and critical sections | `race-conditions` | Concept |
+| 152 | Mutexes, semaphores and monitors | `mutex-semaphore` | Concept |
+| 153 | Producer-consumer, readers-writers and dining philosophers | `classic-sync-problems` | Concept |
+| 154 | Deadlocks and the four conditions | `os-deadlocks` | Concept |
+| 155 | Preventing, avoiding and detecting deadlocks | `deadlock-handling` | Concept |
+
+### Memory Management
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 156 | Memory allocation and fragmentation | `memory-allocation` | Concept |
+| 157 | Paging and segmentation | `paging-segmentation` | Concept |
+| 158 | Virtual memory, page faults and thrashing | `virtual-memory` | Concept |
+| 159 | Page replacement algorithms | `page-replacement` | Concept |
+| 160 | CPU caches and locality | `cpu-cache-locality` | Concept |
+
+### Files and I/O
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 161 | File systems and inodes | `file-systems` | Concept |
+| 162 | Disk scheduling | `disk-scheduling` | Concept |
+| 163 | Blocking, non-blocking and asynchronous I/O | `io-models` | Concept |
+
+### Linux for Backend Developers
+
+| # | Topic | Slug | Template |
+|---|---|---|---|
+| 164 | Linux commands every backend developer uses | `linux-commands` | Concept |
+| 165 | Permissions, processes and signals | `linux-permissions-signals` | Concept |
+
 ## System Design
 
 Low-level object design and high-level distributed architecture.
@@ -259,54 +351,54 @@ Low-level object design and high-level distributed architecture.
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 127 | SOLID principles | `solid` | Concept |
-| 128 | Creational design patterns | `design-patterns-creational` | Concept |
-| 129 | Structural design patterns | `design-patterns-structural` | Concept |
-| 130 | Behavioral design patterns | `design-patterns-behavioral` | Concept |
-| 131 | UML and class diagrams | `uml-class-diagrams` | Concept |
-| 132 | Composition vs inheritance | `composition-vs-inheritance` | Concept |
-| 133 | Clean code and maintainable architecture | `clean-code` | Concept |
+| 166 | SOLID principles | `solid` | Concept |
+| 167 | Creational design patterns | `design-patterns-creational` | Concept |
+| 168 | Structural design patterns | `design-patterns-structural` | Concept |
+| 169 | Behavioral design patterns | `design-patterns-behavioral` | Concept |
+| 170 | UML and class diagrams | `uml-class-diagrams` | Concept |
+| 171 | Composition vs inheritance | `composition-vs-inheritance` | Concept |
+| 172 | Clean code and maintainable architecture | `clean-code` | Concept |
 
 ### LLD Practice Problems
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 134 | Parking Lot | `lld-parking-lot` | LLD problem |
-| 135 | Library Management System | `lld-library-management` | LLD problem |
-| 136 | ATM | `lld-atm` | LLD problem |
-| 137 | Elevator System | `lld-elevator` | LLD problem |
-| 138 | Food Ordering System | `lld-food-ordering` | LLD problem |
-| 139 | Notification Service | `lld-notification-service` | LLD problem |
-| 140 | Payment Processing System | `lld-payment-processing` | LLD problem |
+| 173 | Parking Lot | `lld-parking-lot` | LLD problem |
+| 174 | Library Management System | `lld-library-management` | LLD problem |
+| 175 | ATM | `lld-atm` | LLD problem |
+| 176 | Elevator System | `lld-elevator` | LLD problem |
+| 177 | Food Ordering System | `lld-food-ordering` | LLD problem |
+| 178 | Notification Service | `lld-notification-service` | LLD problem |
+| 179 | Payment Processing System | `lld-payment-processing` | LLD problem |
 
 ### High-Level Design Fundamentals
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 141 | Functional and non-functional requirements | `requirements-nfr` | Concept |
-| 142 | Scalability: vertical and horizontal | `scalability` | Concept |
-| 143 | Availability and reliability | `availability-reliability` | Concept |
-| 144 | Latency and throughput | `latency-throughput` | Concept |
-| 145 | Load balancing | `load-balancing` | Concept |
-| 146 | Caching at scale | `caching-at-scale` | Concept |
-| 147 | SQL vs NoSQL | `sql-vs-nosql` | Concept |
-| 148 | Replication and sharding | `replication-sharding` | Concept |
-| 149 | CAP theorem | `cap-theorem` | Concept |
-| 150 | Consistency models | `consistency-models` | Concept |
-| 151 | Fault tolerance | `fault-tolerance` | Concept |
+| 180 | Functional and non-functional requirements | `requirements-nfr` | Concept |
+| 181 | Scalability: vertical and horizontal | `scalability` | Concept |
+| 182 | Availability and reliability | `availability-reliability` | Concept |
+| 183 | Latency and throughput | `latency-throughput` | Concept |
+| 184 | Load balancing | `load-balancing` | Concept |
+| 185 | Caching at scale | `caching-at-scale` | Concept |
+| 186 | SQL vs NoSQL | `sql-vs-nosql` | Concept |
+| 187 | Replication and sharding | `replication-sharding` | Concept |
+| 188 | CAP theorem | `cap-theorem` | Concept |
+| 189 | Consistency models | `consistency-models` | Concept |
+| 190 | Fault tolerance | `fault-tolerance` | Concept |
 
 ### HLD Practice Problems
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 152 | URL Shortener | `hld-url-shortener` | HLD problem |
-| 153 | Chat application (WhatsApp) | `hld-whatsapp` | HLD problem |
-| 154 | Photo sharing (Instagram) | `hld-instagram` | HLD problem |
-| 155 | Video streaming (YouTube) | `hld-youtube` | HLD problem |
-| 156 | Notification System | `hld-notification-system` | HLD problem |
-| 157 | E-commerce backend | `hld-ecommerce` | HLD problem |
-| 158 | Ride booking system | `hld-ride-booking` | HLD problem |
-| 159 | Distributed rate limiter | `hld-rate-limiter` | HLD problem |
+| 191 | URL Shortener | `hld-url-shortener` | HLD problem |
+| 192 | Chat application (WhatsApp) | `hld-whatsapp` | HLD problem |
+| 193 | Photo sharing (Instagram) | `hld-instagram` | HLD problem |
+| 194 | Video streaming (YouTube) | `hld-youtube` | HLD problem |
+| 195 | Notification System | `hld-notification-system` | HLD problem |
+| 196 | E-commerce backend | `hld-ecommerce` | HLD problem |
+| 197 | Ride booking system | `hld-ride-booking` | HLD problem |
+| 198 | Distributed rate limiter | `hld-rate-limiter` | HLD problem |
 
 ## AI Engineering
 
@@ -316,58 +408,58 @@ Building real AI features in Java backends, from how models work to agents in pr
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 160 | How large language models work | `llm-basics` | Concept |
-| 161 | Tokens, context windows and cost | `tokens-context-window` | Concept |
-| 162 | Choosing a model | `choosing-a-model` | Concept |
-| 163 | Prompt engineering | `prompt-engineering` | Concept |
-| 164 | Embeddings and similarity search | `embeddings` | Concept |
+| 199 | How large language models work | `llm-basics` | Concept |
+| 200 | Tokens, context windows and cost | `tokens-context-window` | Concept |
+| 201 | Choosing a model | `choosing-a-model` | Concept |
+| 202 | Prompt engineering | `prompt-engineering` | Concept |
+| 203 | Embeddings and similarity search | `embeddings` | Concept |
 
 ### Spring AI
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 165 | Spring AI setup and your first call | `spring-ai-introduction` | Concept |
-| 166 | ChatClient and prompt templates | `chat-client` | Concept |
-| 167 | Structured output: answers as Java objects | `structured-output` | Concept |
-| 168 | Streaming answers | `streaming-responses` | Concept |
-| 169 | Tool calling: letting a model use your Java methods | `tool-calling` | Concept |
-| 170 | Advisors | `ai-advisors` | Concept |
-| 171 | Conversation memory with sessions | `conversation-memory` | Concept |
-| 172 | LangChain4j compared with Spring AI | `langchain4j` | Concept |
+| 204 | Spring AI setup and your first call | `spring-ai-introduction` | Concept |
+| 205 | ChatClient and prompt templates | `chat-client` | Concept |
+| 206 | Structured output: answers as Java objects | `structured-output` | Concept |
+| 207 | Streaming answers | `streaming-responses` | Concept |
+| 208 | Tool calling: letting a model use your Java methods | `tool-calling` | Concept |
+| 209 | Advisors | `ai-advisors` | Concept |
+| 210 | Conversation memory with sessions | `conversation-memory` | Concept |
+| 211 | LangChain4j compared with Spring AI | `langchain4j` | Concept |
 
 ### Retrieval-Augmented Generation (RAG)
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 173 | RAG fundamentals | `rag-fundamentals` | Concept |
-| 174 | Vector databases and pgvector | `vector-databases` | Concept |
-| 175 | Document ingestion and chunking | `document-ingestion-chunking` | Concept |
-| 176 | Building RAG with Spring AI | `rag-spring-ai` | Concept |
-| 177 | Better retrieval: hybrid search, query rewriting and re-ranking | `rag-quality` | Concept |
+| 212 | RAG fundamentals | `rag-fundamentals` | Concept |
+| 213 | Vector databases and pgvector | `vector-databases` | Concept |
+| 214 | Document ingestion and chunking | `document-ingestion-chunking` | Concept |
+| 215 | Building RAG with Spring AI | `rag-spring-ai` | Concept |
+| 216 | Better retrieval: hybrid search, query rewriting and re-ranking | `rag-quality` | Concept |
 
 ### Agents and MCP
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 178 | AI workflow patterns | `ai-workflow-patterns` | Concept |
-| 179 | AI agents | `ai-agents` | Concept |
-| 180 | Model Context Protocol (MCP) | `mcp-fundamentals` | Concept |
-| 181 | Building MCP servers and clients with Spring AI | `mcp-spring` | Concept |
+| 217 | AI workflow patterns | `ai-workflow-patterns` | Concept |
+| 218 | AI agents | `ai-agents` | Concept |
+| 219 | Model Context Protocol (MCP) | `mcp-fundamentals` | Concept |
+| 220 | Building MCP servers and clients with Spring AI | `mcp-spring` | Concept |
 
 ### AI in Production
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 182 | Testing and evaluating AI features | `ai-testing-evaluation` | Concept |
-| 183 | AI security: prompt injection and the OWASP LLM Top 10 | `ai-security` | Concept |
-| 184 | Guardrails and data privacy | `ai-guardrails-privacy` | Concept |
-| 185 | Cost, latency and reliability: caching, timeouts and fallbacks | `ai-cost-reliability` | Concept |
-| 186 | Observability for AI calls | `ai-observability` | Concept |
-| 187 | Working well with AI coding assistants | `ai-coding-assistants` | Concept |
+| 221 | Testing and evaluating AI features | `ai-testing-evaluation` | Concept |
+| 222 | AI security: prompt injection and the OWASP LLM Top 10 | `ai-security` | Concept |
+| 223 | Guardrails and data privacy | `ai-guardrails-privacy` | Concept |
+| 224 | Cost, latency and reliability: caching, timeouts and fallbacks | `ai-cost-reliability` | Concept |
+| 225 | Observability for AI calls | `ai-observability` | Concept |
+| 226 | Working well with AI coding assistants | `ai-coding-assistants` | Concept |
 
 ### AI System Design Problems
 
 | # | Topic | Slug | Template |
 |---|---|---|---|
-| 188 | AI customer support assistant | `hld-ai-support-assistant` | HLD problem |
-| 189 | AI gateway shared by many teams | `hld-ai-gateway` | HLD problem |
+| 227 | AI customer support assistant | `hld-ai-support-assistant` | HLD problem |
+| 228 | AI gateway shared by many teams | `hld-ai-gateway` | HLD problem |

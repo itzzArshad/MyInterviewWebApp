@@ -57,7 +57,7 @@ cd frontend && npm run lint && npm run build
 
 You write lessons **in the app** — no files, no restarts:
 
-1. Open any topic (all 189 are listed in **[docs/TOPICS.md](docs/TOPICS.md)**) → **Copy prompt**.
+1. Open any topic (all 228 are listed in **[docs/TOPICS.md](docs/TOPICS.md)**) → **Copy prompt**.
    The master prompt ([docs/LESSON_PROMPT.md](docs/LESSON_PROMPT.md)) is filled in for that topic and uses the
    right section template (concept / LLD problem / HLD problem).
 2. Send it to ChatGPT or Claude and press **Copy** on the single code block in the answer.
@@ -89,8 +89,8 @@ See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — Vercel (`learn.arshadarif.i
 ## Status
 
 - [x] **Phase 1 – Foundation**: auth, database + migrations, dashboard, responsive navigation, light/dark theme
-- [x] **Phase 2 – Learning Academy**: 189-topic curriculum map, 4 full Java lessons, quiz engine (8 question types, hints, retry incorrect), progress, mastery, bookmarks
-- [x] **Lesson authoring & deployment prep**: master prompt + 189-topic list, paste-to-lesson editor (CRUD, live validation,
+- [x] **Phase 2 – Learning Academy**: 228-topic curriculum map, 4 full Java lessons, quiz engine (8 question types, hints, retry incorrect), progress, mastery, bookmarks
+- [x] **Lesson authoring & deployment prep**: master prompt + 228-topic list, paste-to-lesson editor (CRUD, live validation,
   quiz from the pasted answer), GitHub mirror + restore, Mermaid diagrams, installable PWA, PostgreSQL everywhere, CI,
   Render/Vercel/Neon deployment config
 - [x] **Notes**: your own words, written beside the lesson, autosaved, in course order, with folders, pins, search and a GitHub mirror
