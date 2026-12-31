@@ -48,7 +48,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
               </summary>
               <ul className="card overflow-hidden">
                 {c.concepts.map((n) => (
-                  <li key={n.slug} className="group/row">
+                  <li key={n.slug} id={`topic-${n.slug}`} className="group/row scroll-mt-40">
                     <Link href={`/learn/${n.slug}`} className="flex items-center gap-3.5 pl-4 hover:bg-bg-hover">
                       <StatusIcon status={n.progress} published={n.published} />
                       <span className="flex min-h-13 min-w-0 flex-1 items-center gap-3 border-b border-border py-2 pr-4 group-last/row:border-b-0">

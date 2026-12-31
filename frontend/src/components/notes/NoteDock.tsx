@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { Loader2, NotebookPen, X } from "lucide-react";
 import { api } from "@/lib/api";
@@ -23,13 +24,15 @@ export interface NoteTopic {
  * Your notebook next to the lesson: a page on the right of a wide screen, a sheet over the lower part of a small one.
  * The lesson stays readable while you write.
  */
-export function NoteDock({ topic, children, active = true, below }: {
+export function NoteDock({ topic, children, active = true, below, showsNote = false }: {
   topic: NoteTopic;
   children: React.ReactNode;
   /** false hides the notebook, for example during a quiz. */
   active?: boolean;
   /** Height of the header the page sits under on a wide screen. */
   below: "3.5rem" | "0px";
+  /** The page itself shows the note, so it is reloaded once you close the notebook. */
+  showsNote?: boolean;
 }) {
   const [wanted, setOpen] = useState(false);
   const open = wanted && active;
@@ -83,13 +86,13 @@ export function NoteDock({ topic, children, active = true, below }: {
           !open && "max-lg:translate-y-[110%] lg:translate-x-[110%]",
         )}
       >
-        {used && <Page topic={topic} open={open} onClose={() => setOpen(false)} />}
+        {used && <Page topic={topic} open={open} showsNote={showsNote} onClose={() => setOpen(false)} />}
       </aside>
     </DockContext.Provider>
   );
 }
 
-function Page({ topic, open, onClose }: { topic: NoteTopic; open: boolean; onClose: () => void }) {
+function Page({ topic, open, showsNote, onClose }: { topic: NoteTopic; open: boolean; showsNote: boolean; onClose: () => void }) {
   const [note, setNote] = useState<NoteDetail | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -115,27 +118,37 @@ function Page({ topic, open, onClose }: { topic: NoteTopic; open: boolean; onClo
       </div>
     );
   }
-  return <Editor topic={topic} note={note} open={open} onClose={onClose} />;
+  return <Editor topic={topic} note={note} open={open} showsNote={showsNote} onClose={onClose} />;
 }
 
-function Editor({ topic, note, open, onClose }: { topic: NoteTopic; note: NoteDetail | null; open: boolean; onClose: () => void }) {
+function Editor({ topic, note, open, showsNote, onClose }: { topic: NoteTopic; note: NoteDetail | null; open: boolean; showsNote: boolean; onClose: () => void }) {
   const key = draftKey(topic.slug);
   const [content, setContent] = useState<NoteContent>(
     () => readDraft(key)?.content ?? (note ? parseContent(note.bodyMd) : { kind: "answers", answers: emptyAnswers() }),
   );
   const { state, change, finish } = useNoteSaver(note, topic.slug, null, key);
   const title = note?.title ?? topic.title;
+  const router = useRouter();
+  const edited = useRef(false);
 
   // Text that never reached the server last time.
   useEffect(() => {
     const d = readDraft(key);
-    if (d) change(d);
+    if (d) {
+      edited.current = true;
+      change(d);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (!open) void finish();
-  }, [open, finish]);
+    if (open) return;
+    void finish().then(() => {
+      if (!showsNote || !edited.current) return;
+      edited.current = false;
+      router.refresh();
+    });
+  }, [open, finish, showsNote, router]);
 
   return (
     <>
@@ -151,6 +164,7 @@ function Editor({ topic, note, open, onClose }: { topic: NoteTopic; note: NoteDe
           content={content}
           focusFirst={open}
           onChange={(c) => {
+            edited.current = true;
             setContent(c);
             change({ title, content: c });
           }}

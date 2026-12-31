@@ -37,17 +37,20 @@ export default async function LessonPage({ params }: Params) {
     Promise.all(noteList.map((n) => serverApi<NoteDetail>(`/notes/${n.id}`))),
   ]);
   const toc = c.bodyMd ? [...extractToc(c.bodyMd), ...(c.questionCount ? [{ id: "quiz", text: "Quiz" }] : []), { id: "my-note", text: "My note" }] : [];
+  // Lands on this topic's own row. Chapters without lessons are folded, so there it lands on the chapter.
+  const backToTopics = `/learn?subject=${c.subject.slug}#${c.published ? `topic-${c.slug}` : c.chapter.slug}`;
 
   return (
-    <NoteDock topic={{ slug: c.slug, title: c.title, subject: c.subject.slug }} below="0px">
+    <NoteDock topic={{ slug: c.slug, title: c.title, subject: c.subject.slug }} below="0px" showsNote>
       <div>
         <header className="mx-auto max-w-6xl px-4 pt-4 md:px-8 md:pt-8">
           <div>
             <div className="border-b border-border pt-2 pb-8 md:pt-6">
-              <nav aria-label="Breadcrumb" className="text-sm text-fg-muted">
-                <Link href={`/learn?subject=${c.subject.slug}#${c.chapter.slug}`} className="underline-offset-4 hover:underline">{c.subject.title}, {c.chapter.title}</Link>
-              </nav>
-              <h1 className="title mt-2">{c.title}</h1>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <Link href={backToTopics} className="btn-secondary btn-sm"><ArrowLeft className="size-4" /> All topics</Link>
+                <span className="text-sm text-fg-muted">{c.subject.title}, {c.chapter.title}</span>
+              </div>
+              <h1 className="title mt-4">{c.title}</h1>
               {c.published && c.summary && <p className="mt-3 max-w-2xl leading-relaxed text-fg-muted">{c.summary}</p>}
               {c.published && (
                 <p className="mt-3 text-sm text-fg-muted">
@@ -139,6 +142,7 @@ export default async function LessonPage({ params }: Params) {
                 </Link>
               )}
             </nav>
+            <Link href={backToTopics} className="btn-secondary btn-sm mt-6"><ArrowLeft className="size-4" /> All topics</Link>
           </article>
 
           {toc.length > 0 && (
