@@ -32,11 +32,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <UserProvider>
       <div className="flex min-h-dvh">
-        <aside className="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col border-r border-border px-3 py-5 md:flex">
+        <aside className="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col border-r border-border bg-sidebar px-3 py-5 md:flex">
           <Link href="/today" className="flex items-center gap-2.5 px-2.5 font-semibold">
             <Mark className="size-6.5" /> Academy
           </Link>
-          <button onClick={() => setPaletteOpen(true)} className="mt-5 flex items-center gap-3 rounded-lg border border-border px-2.5 py-2 text-sm text-fg-muted hover:bg-bg-hover hover:text-fg">
+          <button onClick={() => setPaletteOpen(true)} className="mt-5 flex items-center gap-3 rounded-lg border border-border bg-bg-elevated px-2.5 py-2 text-sm text-fg-muted hover:bg-sidebar-hover hover:text-fg">
             <Search className="size-[1.125rem]" /> <span className="flex-1 text-left">Search</span> <kbd className="font-sans text-xs">Ctrl K</kbd>
           </button>
           <nav aria-label="Main" className="mt-3 flex-1 overflow-y-auto">
@@ -49,7 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Link
                       href={n.href}
                       aria-current={active ? "page" : undefined}
-                      className={clsx("flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors", active ? "bg-bg-hover font-medium text-fg" : "text-fg-muted hover:bg-bg-hover hover:text-fg")}
+                      className={clsx("flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors", active ? "bg-sidebar-selected font-medium text-fg" : "text-fg-muted hover:bg-sidebar-hover hover:text-fg")}
                     >
                       <Icon className="size-[1.125rem] shrink-0" strokeWidth={1.8} /> {n.label}
                     </Link>
@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <main className="above-bar flex-1">{children}</main>
         </div>
 
-        <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg-subtle md:hidden">
+        <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border bg-sidebar md:hidden">
           <ul className="grid grid-cols-5">
             {MAIN_NAV.map((n) => {
               const active = isActive(n.href);

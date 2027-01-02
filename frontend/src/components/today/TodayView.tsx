@@ -12,10 +12,10 @@ import { LaterCard } from "@/components/session/Later";
 import { shareToday, WeekLine } from "./WeekLine";
 
 const ICONS = {
-  revise: { icon: RefreshCw, colour: "bg-[#b8620a]" },
-  learn: { icon: BookOpen, colour: "bg-[#2f6bea]" },
-  think: { icon: Lightbulb, colour: "bg-[#7a4fd6]" },
-  explain: { icon: Mic, colour: "bg-[#1f8a5b]" },
+  revise: { icon: RefreshCw, colour: "bg-(--tile-revise)" },
+  learn: { icon: BookOpen, colour: "bg-(--tile-learn)" },
+  think: { icon: Lightbulb, colour: "bg-(--tile-think)" },
+  explain: { icon: Mic, colour: "bg-(--tile-explain)" },
 } as const;
 const LENGTH_KEY = "academy.sessionLength";
 
@@ -70,7 +70,7 @@ export function TodayView() {
 
   const rest = data.steps.filter((s) => s.key !== "learn");
   return (
-    <div className="mx-auto max-w-3xl px-4 py-5 md:px-6 md:py-14">
+    <div className="skyline mx-auto max-w-3xl px-4 py-5 md:px-6 md:py-14">
       <h1 className="title">Today</h1>
       <p className="mt-1 text-fg-muted">{new Date(data.date + "T00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
 
@@ -80,7 +80,7 @@ export function TodayView() {
       <ul className="card overflow-hidden">
         {rest.map((s) => <StepRow key={s.key} step={s} data={data} />)}
         {data.readyLessons <= 2 && data.toPrepare && (
-          <Row href={`/learn/${data.toPrepare.slug}`} icon={<Plus className="size-[1.125rem]" />} colour="bg-[#5b606b]" title="Add your next lesson" detail={data.toPrepare.title} />
+          <Row href={`/learn/${data.toPrepare.slug}`} icon={<Plus className="size-[1.125rem]" />} colour="bg-(--tile-plain)" title="Add your next lesson" detail={data.toPrepare.title} />
         )}
       </ul>
 
@@ -165,7 +165,7 @@ function Row({ href, icon, colour, title, detail, done }: { href: string; icon: 
   return (
     <li className="group/row">
       <Link href={href} className="flex items-center gap-3.5 pl-4 hover:bg-bg-hover">
-        <span className={clsx("flex size-8 shrink-0 items-center justify-center rounded-lg text-white", colour)}>{icon}</span>
+        <span className={clsx("flex size-8 shrink-0 items-center justify-center rounded-lg text-(--tile-ink)", colour)}>{icon}</span>
         <span className="flex min-h-15 min-w-0 flex-1 items-center gap-3 border-b border-border pr-4 group-last/row:border-b-0">
           <span className="shrink-0">{title}</span>
           <span className={clsx("min-w-0 flex-1 truncate text-right text-sm text-fg-muted", done && "max-sm:invisible")}>{detail}</span>

@@ -3,53 +3,78 @@
 /* Theme is toggled by next-themes via the `dark` class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Dark first: neutral near-black layers, thin lines, and blue only for the next action and progress. */
+/* Light: cool paper, warm stone sidebar and navy, after the "Midnight Lift" theme by mako-code (MIT). */
 :root {
-  --bg: #f7f7f8;
-  --bg-subtle: #f0f0f2;
-  --bg-hover: #ebecef;
-  --bg-elevated: #ffffff;
-  --border: #e3e4e8;
-  --fg: #16181c;
-  --fg-muted: #5a5f69;
-  --fg-faint: #6b707a;
-  --accent: #2459cf;
-  --accent-strong: #2f6bea;
+  color-scheme: light;
+  --bg: #eff4f4;
+  --bg-subtle: #ebedea;
+  --bg-hover: #e1e7e9;
+  --bg-elevated: #fcfdfd;
+  --sidebar: #e8e8e3;
+  --sidebar-hover: #deded9;
+  --sidebar-selected: #ced3d3;
+  --border: #d0d5d6;
+  --field-border: #a3a9ab;
+  --fg: #181a20;
+  --fg-muted: #53565a;
+  --fg-faint: #595c60;
+  --accent: #204b6d;
+  --accent-strong: #204b6d;
   --on-strong: #ffffff;
-  --accent-soft: #e6edfc;
-  --track: #dfe1e6;
-  --success: #17794c;
-  --warning: #8a5a00;
-  --danger: #b8322a;
-  --heat-0: #e6e7eb;
-  --heat-half: #aac4f6;
-  --heat-1: #2f6bea;
+  --accent-soft: #d9e2e6;
+  --track: #d0d6d7;
+  --success: #0a6647;
+  --warning: #7b5112;
+  --danger: #a82139;
+  --heat-0: #dde2e2;
+  --heat-half: #8fadc2;
+  --heat-1: #204b6d;
+  --tile-ink: #ffffff;
+  --tile-revise: #915116;
+  --tile-learn: #204b6d;
+  --tile-think: #5d4a86;
+  --tile-explain: #0a6647;
+  --tile-plain: #53565a;
 }
 
+/* Dark: lamplit browns and a peach accent, after the "Lamplight Reader" theme by kashyapmanu (MIT). */
 .dark {
   color-scheme: dark;
-  --bg: #0b0c0e;
-  --bg-subtle: #101114;
-  --bg-hover: #1d1f24;
-  --bg-elevated: #141519;
-  --border: #24262a;
-  --fg: #f1f2f4;
-  --fg-muted: #a0a4ac;
-  --fg-faint: #878c95;
-  --accent: #7ba6ff;
-  --accent-strong: #2f6bea;
-  --on-strong: #ffffff;
-  --accent-soft: #162138;
-  --track: #2a2c31;
-  --success: #58c08d;
-  --warning: #e3b475;
-  --danger: #f28b80;
-  --heat-0: #1d1f24;
-  --heat-half: #274a8f;
-  --heat-1: #4c86ff;
+  --bg: #352a25;
+  --bg-subtle: #443229;
+  --bg-hover: #55392a;
+  --bg-elevated: #3d332f;
+  --sidebar: #443229;
+  --sidebar-hover: #55392a;
+  --sidebar-selected: #674532;
+  --border: #6e4934;
+  --field-border: #a68675;
+  --fg: #f4efeb;
+  --fg-muted: #cdc6c1;
+  --fg-faint: #c0b9b4;
+  --accent: #f9b280;
+  --accent-strong: #f9b280;
+  --on-strong: #1f0f09;
+  --accent-soft: #684631;
+  --track: #57463d;
+  --success: #7fd6a4;
+  --warning: #ffb900;
+  --danger: #fea09c;
+  --heat-0: #55392a;
+  --heat-half: #a8734f;
+  --heat-1: #f9b280;
+  --tile-ink: #1f0f09;
+  --tile-revise: #eea52b;
+  --tile-learn: #f9b280;
+  --tile-think: #ffa999;
+  --tile-explain: #7fd6a4;
+  --tile-plain: #c0b9b4;
 }
 
 @theme inline {
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-selected: var(--sidebar-selected);
   --color-accent-strong: var(--accent-strong);
   --color-on-strong: var(--on-strong);
   --color-track: var(--track);
@@ -92,7 +117,7 @@
   .btn-ghost { color: var(--fg-muted); }
   .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.55; }
   .btn-sm { min-height: 2.25rem; padding: 0.25rem 0.8rem; font-size: 0.875rem; border-radius: 0.5rem; }
-  .field { width: 100%; min-height: 2.75rem; border: 1px solid var(--border); border-radius: 0.5625rem; background: var(--bg-elevated); padding: 0.5rem 0.875rem; font-size: 1rem; }
+  .field { width: 100%; min-height: 2.75rem; border: 1px solid var(--field-border); border-radius: 0.5625rem; background: var(--bg-elevated); padding: 0.5rem 0.875rem; font-size: 1rem; }
   .field:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 
   /* Your own writing. */
@@ -113,6 +138,15 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+/* A faint skyline at the foot of the quiet pages, in light mode only. Never behind a lesson. */
+html:not(.dark) .skyline::before {
+  content: "";
+  position: fixed; inset: auto 0 0; height: min(20rem, 42vh); z-index: -1;
+  pointer-events: none; opacity: 0.11;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 320'%3E%3Cpath fill='%23204b6d' d='M16 320V246H64V320ZM21 320V218H59V320ZM27 320V199H53V320ZM33 320V184H47V320ZM37 184L40 140L43 184ZM80 320V200H156V320ZM88 320V155H148V320ZM97 320V125H139V320ZM106 320V100H130V320ZM113 100L118 30L123 100ZM168 320V231H224V320ZM174 320V198H218V320ZM180 320V176H212V320ZM187 320V157H205V320ZM192 157L196 105L200 157ZM246 320V270H278V320ZM249 320V251H275V320ZM253 320V238H271V320ZM257 320V228H267V320ZM260 228L262 198L264 228Z'/%3E%3Cpath fill='none' stroke='%23fbcb86' stroke-width='3' d='M16 254L40 247L64 254M21 226L40 219L59 226M27 208L40 200L53 208M80 214L118 202L156 214M88 169L118 157L148 169M97 139L118 127L139 139M168 242L196 233L224 242M174 208L196 199L218 208M180 186L196 177L212 186M246 275L262 270L278 275M249 257L262 252L275 257M253 244L262 239L271 244'/%3E%3C/svg%3E") right 2rem bottom / auto 100% no-repeat;
+}
+@media (width < 64rem) { html:not(.dark) .skyline::before { content: none; } }
 
 html { --safe-bottom: env(safe-area-inset-bottom, 0px); }
 
@@ -138,14 +172,14 @@ html { --safe-bottom: env(safe-area-inset-bottom, 0px); }
 /* ------------------------------------------------------------------ Markdown (lessons, notes) */
 
 :root {
-  --code-bg: #ffffff;
-  --inline-code-fg: #1f3f86;
-  --inline-code-bg: #e6e9f0;
+  --code-bg: #ebedea;
+  --inline-code-fg: #1d4564;
+  --inline-code-bg: #dfe5e6;
 }
 .dark {
-  --code-bg: #141519;
-  --inline-code-fg: #c5d6ff;
-  --inline-code-bg: #20232b;
+  --code-bg: #2c221e;
+  --inline-code-fg: #fbcfae;
+  --inline-code-bg: #553626;
 }
 
 .md {
@@ -258,7 +292,7 @@ html { --safe-bottom: env(safe-area-inset-bottom, 0px); }
 
 /* Compact variant for quiz prompts / explanations */
 .md-compact { font-size: 1rem; line-height: 1.6; }
-.dark .md { color: #d5d8dd; }
+.dark .md { color: #e9e2dc; }
 .dark .md :is(h1, h2, h3, h4) { color: var(--fg); }
 .md-compact h2 { font-size: 1.15rem; }
 
