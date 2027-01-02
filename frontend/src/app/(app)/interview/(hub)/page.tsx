@@ -2,16 +2,15 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Mic } from "lucide-react";
 import { serverApi } from "@/lib/server-api";
-import type { BankItem, InterviewHub } from "@/lib/types";
-import { ProgressBar, MasteryPill } from "@/components/learn/badges";
+import type { InterviewHub } from "@/lib/types";
+import { ProgressBar } from "@/components/learn/badges";
+import { QuestionBank } from "@/components/interview/QuestionBank";
 import { StartMockButton } from "@/components/interview/StartMockButton";
 
 export const metadata: Metadata = { title: "Interview" };
 
 export default async function InterviewPage() {
-  const [hub, bank] = await Promise.all([serverApi<InterviewHub>("/interview/hub"), serverApi<BankItem[]>("/interview/bank")]);
-  const bySubject = new Map<string, BankItem[]>();
-  bank.forEach((b) => bySubject.set(b.subjectTitle, [...(bySubject.get(b.subjectTitle) ?? []), b]));
+  const hub = await serverApi<InterviewHub>("/interview/hub");
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">
@@ -77,29 +76,8 @@ export default async function InterviewPage() {
       {/* Bank */}
       <section className="mt-10">
         <h2 className="text-lg">{hub.bankSize} questions you could be asked</h2>
-        <p className="mt-1.5 mb-6 text-fg-muted">They come from the interview section of your lessons.</p>
-        {bank.length === 0 && <p className="text-sm text-fg-faint">Empty — write a lesson first.</p>}
-        <div className="space-y-6">
-          {[...bySubject.entries()].map(([subject, items]) => (
-            <div key={subject}>
-              <h3 className="mb-2 font-semibold">{subject}</h3>
-              <ul className="card divide-y divide-border overflow-hidden">
-                {items.map((b) => (
-                  <li key={b.key}>
-                    <Link href={`/interview/explain?key=${b.key}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bg-subtle">
-                      <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2">{b.question.replace(/[*`_]/g, "")}</span>
-                        <span className="text-sm text-fg-muted">{b.conceptTitle}</span>
-                      </span>
-                      {b.due && <span className="rounded bg-warning/15 px-1.5 py-0.5 text-xs font-medium text-warning">Due</span>}
-                      {b.bestScore != null ? <MasteryPill value={b.bestScore} /> : <span className="text-xs text-fg-faint">new</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <p className="mt-1.5 mb-6 text-fg-muted">They come from the interview section of your lessons. Open a subject to see its questions.</p>
+        <QuestionBank />
       </section>
     </div>
   );

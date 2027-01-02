@@ -1,30 +1,36 @@
+"use client";
+
 import Link from "next/link";
-import type { Metadata } from "next";
+import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import { Bookmark, ChevronDown } from "lucide-react";
-import { serverApi } from "@/lib/server-api";
 import type { PathNode } from "@/lib/types";
-import { ProgressBar, StatusIcon } from "@/components/learn/badges";
-import { ScrollToCurrent } from "@/components/learn/ScrollToCurrent";
+import { LinkPending } from "@/components/LinkPending";
+import { ProgressBar, StatusIcon } from "./badges";
+import { ScrollToCurrent } from "./ScrollToCurrent";
 
-export const metadata: Metadata = { title: "Learn" };
-
-/** One subject at a time: its chapters in study order, each a plain list of topics. */
-export default async function LearnPage({ searchParams }: { searchParams: Promise<{ subject?: string }> }) {
-  const { subject: wanted } = await searchParams;
-  const subjects = (await serverApi<PathNode[]>("/learn/tree")).flatMap((p) => p.subjects);
+/** One subject at a time: its chapters in study order. Every subject is already here, so switching needs no server. */
+export function SubjectTopics({ subjects }: { subjects: PathNode["subjects"] }) {
+  const wanted = useSearchParams().get("subject");
   // Without a choice, open the subject you are working on.
   const current = subjects.find((s) => s.slug === wanted) ?? subjects.find((s) => s.completed < s.published) ?? subjects[0];
   if (!current) return null;
 
+  const show = (e: React.MouseEvent, slug: string) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // open in a new tab as usual
+    e.preventDefault();
+    if (slug !== current.slug) window.history.pushState(null, "", `/learn?subject=${slug}`);
+  };
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-5 md:px-6 md:py-14">
-      <h1 className="title">Learn</h1>
+    <>
       <nav aria-label="Subjects" className="-mx-4 mt-4 flex overflow-x-auto border-b border-border px-1 [scrollbar-width:none] md:mx-0 md:px-0">
         {subjects.map((s) => (
           <Link
             key={s.slug}
             href={`/learn?subject=${s.slug}`}
+            prefetch={false}
+            onClick={(e) => show(e, s.slug)}
             aria-current={s.slug === current.slug ? "page" : undefined}
             className={clsx("-mb-px border-b-2 px-3 py-2.5 text-sm whitespace-nowrap", s.slug === current.slug ? "border-accent-strong font-medium text-fg" : "border-transparent text-fg-muted hover:text-fg")}
           >
@@ -36,7 +42,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
       <p className="mt-5 text-sm text-fg-muted">{current.completed} of {current.total} topics finished</p>
       <ProgressBar value={current.total ? (current.completed / current.total) * 100 : 0} className="mt-2.5" />
 
-      <div className="mt-3">
+      <div key={current.slug} className="mt-3">
         {current.chapters.map((c, ci) => {
           const done = c.concepts.filter((n) => n.progress === "COMPLETED").length;
           return (
@@ -53,6 +59,7 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
                       <StatusIcon status={n.progress} published={n.published} />
                       <span className="flex min-h-13 min-w-0 flex-1 items-center gap-3 border-b border-border py-2 pr-4 group-last/row:border-b-0">
                         <span className={clsx("min-w-0 flex-1", !n.published && "text-fg-muted")}>{n.title}</span>
+                        <LinkPending />
                         {n.bookmarked && <Bookmark className="size-4 shrink-0 fill-current text-accent" aria-label="Bookmarked" />}
                         <span className="shrink-0 text-sm text-fg-muted">
                           {!n.published ? "Add lesson" : n.progress === "COMPLETED" ? "Finished" : n.progress === "IN_PROGRESS" ? "In progress" : `${n.minutes} min`}
@@ -66,6 +73,6 @@ export default async function LearnPage({ searchParams }: { searchParams: Promis
           );
         })}
       </div>
-    </div>
+    </>
   );
 }

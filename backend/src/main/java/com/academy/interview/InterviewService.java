@@ -97,9 +97,9 @@ public class InterviewService {
             Topic t = idx.topic(i.getConceptId());
             if (t != null && t.published()) out.add(new Entry("QA-" + i.getId(), t, i, null));
         }
-        for (QuizQuestion q : questions.findAll()) {
+        for (QuizQuestion q : questions.findByActiveTrueAndTypeIn(OPEN_TYPES)) {
             Topic t = idx.topic(q.getConceptId());
-            if (q.isActive() && OPEN_TYPES.contains(q.getType()) && q.isSelfGraded() && t != null && t.published()) {
+            if (q.isSelfGraded() && t != null && t.published()) {
                 out.add(new Entry("QZ-" + q.getId(), t, null, q));
             }
         }
@@ -107,11 +107,25 @@ public class InterviewService {
         return out;
     }
 
+    /** An open question by key and topic only. */
+    private record OpenKey(String key, Topic topic) {
+    }
+
+    /** The same questions in the same order as {@link #openPool}, without loading a megabyte of texts. */
+    private List<OpenKey> openKeys(CurriculumIndex.Snapshot idx) {
+        List<OpenKey> out = new ArrayList<>();
+        for (Object[] row : items.findActiveKeys()) out.add(new OpenKey("QA-" + row[0], idx.topic((Long) row[1])));
+        for (QuizQuestionRepository.Key q : questions.findOpenKeys(OPEN_TYPES)) out.add(new OpenKey("QZ-" + q.id(), idx.topic(q.conceptId())));
+        out.removeIf(e -> e.topic() == null || !e.topic().published());
+        out.sort(Comparator.comparingInt((OpenKey e) -> e.topic().order()).thenComparing(OpenKey::key));
+        return out;
+    }
+
     private List<Entry> scenarioPool(CurriculumIndex.Snapshot idx) {
         List<Entry> out = new ArrayList<>();
-        for (QuizQuestion q : questions.findAll()) {
+        for (QuizQuestion q : questions.findByActiveTrueAndTypeIn(SCENARIO_TYPES)) {
             Topic t = idx.topic(q.getConceptId());
-            if (q.isActive() && SCENARIO_TYPES.contains(q.getType()) && q.getOptionsJson() != null && t != null && t.published()) {
+            if (q.getOptionsJson() != null && t != null && t.published()) {
                 out.add(new Entry("QZ-" + q.getId(), t, null, q));
             }
         }
@@ -173,23 +187,25 @@ public class InterviewService {
     /** Next question to explain: a due one first, then unpractised questions from lessons you have studied. */
     @Transactional(readOnly = true)
     public String nextExplainKey(Long userId) {
-        CurriculumIndex.Snapshot idx = index.load();
-        List<Entry> pool = openPool(idx);
+        return nextExplainKey(userId, openKeys(index.load()));
+    }
+
+    private String nextExplainKey(Long userId, List<OpenKey> pool) {
         if (pool.isEmpty()) return null;
         Set<String> due = dueInterviewKeys(userId);
-        Optional<Entry> d = pool.stream().filter(e -> due.contains(e.key())).findFirst();
+        Optional<OpenKey> d = pool.stream().filter(e -> due.contains(e.key())).findFirst();
         if (d.isPresent()) return d.get().key();
 
         Map<String, List<InterviewAnswer>> history = historyByKey(userId);
         Set<Long> studied = progress.findByUserId(userId).stream()
                 .filter(p -> p.getStatus() != ConceptProgress.Status.NOT_STARTED)
                 .map(ConceptProgress::getConceptId).collect(Collectors.toSet());
-        Comparator<Entry> order = Comparator
-                .comparing((Entry e) -> !studied.contains(e.topic().id()))
+        Comparator<OpenKey> order = Comparator
+                .comparing((OpenKey e) -> !studied.contains(e.topic().id()))
                 .thenComparing(e -> history.containsKey(e.key()))
                 .thenComparingInt(e -> history.getOrDefault(e.key(), List.of()).stream()
                         .mapToInt(InterviewAnswer::getScorePct).max().orElse(-1));
-        return pool.stream().min(order).map(Entry::key).orElse(null);
+        return pool.stream().min(order).map(OpenKey::key).orElse(null);
     }
 
     // ================================================================ practice (explain mode)
@@ -400,7 +416,8 @@ public class InterviewService {
 
     @Transactional(readOnly = true)
     public Hub hub(Long userId) {
-        return new Hub(readiness(userId), openPool(index.load()).size(), nextExplainKey(userId), recentMocks(userId));
+        List<OpenKey> open = openKeys(index.load());
+        return new Hub(readiness(userId), open.size(), nextExplainKey(userId, open), recentMocks(userId));
     }
 
     // ================================================================ helpers

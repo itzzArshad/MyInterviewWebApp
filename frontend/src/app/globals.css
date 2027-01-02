@@ -97,6 +97,9 @@
 
 @layer base {
   button, summary { cursor: pointer; }
+  /* A tap acts at once (no wait for a double tap) and shows that it was felt. */
+  a, button, summary, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  a:active, button:not(:disabled):active, summary:active { opacity: 0.6; }
   button:disabled { cursor: not-allowed; }
   h1, h2 { font-weight: 600; letter-spacing: -0.018em; line-height: 1.25; text-wrap: balance; }
   summary::-webkit-details-marker { display: none; }
@@ -123,6 +126,12 @@
   /* Your own writing. */
   .note-text { font-size: 1.0625rem; line-height: 1.7; }
 }
+
+.nav-progress {
+  position: fixed; inset: 0 0 auto; z-index: 50; height: 3px; margin-top: env(safe-area-inset-top);
+  background: var(--accent-strong); transform-origin: left; animation: nav-progress 8s cubic-bezier(.05,.7,.1,1) forwards;
+}
+@keyframes nav-progress { from { transform: scaleX(.12); } to { transform: scaleX(.95); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

@@ -6,17 +6,20 @@ import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { ConceptRef, Dashboard } from "@/lib/types";
 
+/** What this page showed last, so coming back to it is instant. Refreshed in the background. */
+let last: Dashboard | null = null;
+
 export function DashboardView() {
-  const [data, setData] = useState<Dashboard | null>(null);
+  const [data, setData] = useState<Dashboard | null>(last);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     api<Dashboard>("/dashboard")
-      .then(setData)
+      .then((d) => setData((last = d)))
       .catch((e: Error) => setError(e.message));
   }, []);
 
-  if (error) {
+  if (error && !data) {
     return <div className="mx-auto max-w-5xl px-5 py-10 text-sm text-danger md:px-12">Could not load dashboard: {error}</div>;
   }
   if (!data) {

@@ -176,18 +176,16 @@ public class TodayService {
         Set<Long> studied = progress.findByUserId(userId).stream()
                 .filter(p -> p.getStatus() != ConceptProgress.Status.NOT_STARTED)
                 .map(ConceptProgress::getConceptId).collect(Collectors.toSet());
-        List<QuizQuestion> all = questions.findAll().stream()
-                .filter(q -> q.isActive() && q.getOptionsJson() != null && DRILL_TYPES.contains(q.getType()))
-                .filter(q -> idx.topic(q.getConceptId()) != null && idx.topic(q.getConceptId()).published())
-                .sorted(Comparator.comparing(QuizQuestion::getId))
+        List<QuizQuestionRepository.Key> all = questions.findOptionKeys(DRILL_TYPES).stream()
+                .filter(q -> idx.topic(q.conceptId()) != null && idx.topic(q.conceptId()).published())
                 .toList();
-        List<QuizQuestion> preferred = all.stream().filter(q -> studied.contains(q.getConceptId())).toList();
-        List<QuizQuestion> pool = preferred.isEmpty() ? all : preferred;
+        List<QuizQuestionRepository.Key> preferred = all.stream().filter(q -> studied.contains(q.conceptId())).toList();
+        List<QuizQuestionRepository.Key> pool = preferred.isEmpty() ? all : preferred;
         if (pool.isEmpty()) return null;
         long seed = time.today().toEpochDay() * 31 + userId;
-        QuizQuestion q = pool.get((int) Math.floorMod(seed, pool.size()));
-        Topic t = idx.topic(q.getConceptId());
-        return new Drill(q.getId(), t.slug(), t.title(), q.getType().name());
+        QuizQuestionRepository.Key pick = pool.get((int) Math.floorMod(seed, pool.size()));
+        Topic t = idx.topic(pick.conceptId());
+        return questions.findById(pick.id()).map(q -> new Drill(q.getId(), t.slug(), t.title(), q.getType().name())).orElse(null);
     }
 
     private static String stripMd(String s) {

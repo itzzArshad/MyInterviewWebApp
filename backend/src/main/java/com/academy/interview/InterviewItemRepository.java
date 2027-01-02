@@ -11,6 +11,10 @@ public interface InterviewItemRepository extends JpaRepository<InterviewItem, Lo
 
     List<InterviewItem> findByActiveTrue();
 
+    /** [id, conceptId] of every active question, without the texts. */
+    @Query("select i.id, i.conceptId from InterviewItem i where i.active = true")
+    List<Object[]> findActiveKeys();
+
     long countByConceptIdAndActiveTrue(Long conceptId);
 
     @Query("select distinct i.conceptId from InterviewItem i")

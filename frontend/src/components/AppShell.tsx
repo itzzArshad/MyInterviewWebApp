@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { ChartNoAxesColumn, LogOut, Search, Settings, UserRound } from "lucide-react";
 import { MAIN_NAV } from "@/lib/nav";
+import { NavProgress } from "./NavProgress";
 import { Mark } from "./brand/Mark";
 import { WeekLine } from "./today/WeekLine";
 import { ThemeToggle } from "./ThemeToggle";
@@ -31,6 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <UserProvider>
+      <NavProgress />
       <div className="flex min-h-dvh">
         <aside className="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col border-r border-border bg-sidebar px-3 py-5 md:flex">
           <Link href="/today" className="flex items-center gap-2.5 px-2.5 font-semibold">

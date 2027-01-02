@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { Bookmark, CheckCircle2, Circle, Loader2 } from "lucide-react";
+import { Bookmark, CheckCircle2, Circle } from "lucide-react";
 import { api } from "@/lib/api";
 import type { ProgressView } from "@/lib/types";
 
@@ -21,10 +21,16 @@ export function LessonActions({ slug, initial }: { slug: string; initial: Progre
   }, [slug]);
 
   async function update(body: { completed?: boolean; bookmarked?: boolean }, which: "complete" | "bookmark") {
+    if (busy) return;
+    const before = progress;
     setBusy(which);
+    // Show the result at once; take it back if it could not be saved.
+    setProgress({ ...before, ...(body.bookmarked !== undefined && { bookmarked: body.bookmarked }), ...(body.completed !== undefined && { status: body.completed ? "COMPLETED" : "IN_PROGRESS" }) });
     try {
       setProgress(await api<ProgressView>(`/learn/concepts/${slug}/progress`, { method: "PUT", body: JSON.stringify(body) }));
       router.refresh();
+    } catch {
+      setProgress(before);
     } finally {
       setBusy(null);
     }
@@ -37,12 +43,10 @@ export function LessonActions({ slug, initial }: { slug: string; initial: Progre
       <button
         type="button"
         onClick={() => update({ completed: !completed }, "complete")}
-        disabled={busy !== null}
+        aria-disabled={busy !== null}
         className={clsx("btn-sm", completed ? "btn-primary" : "btn-secondary")}
       >
-        {busy === "complete" ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : completed ? (
+        {completed ? (
           <CheckCircle2 className="size-4" />
         ) : (
           <Circle className="size-4" />
@@ -52,15 +56,11 @@ export function LessonActions({ slug, initial }: { slug: string; initial: Progre
       <button
         type="button"
         onClick={() => update({ bookmarked: !progress.bookmarked }, "bookmark")}
-        disabled={busy !== null}
+        aria-disabled={busy !== null}
         aria-pressed={progress.bookmarked}
         className={clsx("btn-ghost btn-sm", progress.bookmarked && "text-fg")}
       >
-        {busy === "bookmark" ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : (
-          <Bookmark className={clsx("size-4", progress.bookmarked && "fill-current")} />
-        )}
+        <Bookmark className={clsx("size-4", progress.bookmarked && "fill-current")} />
         {progress.bookmarked ? "Bookmarked" : "Bookmark"}
       </button>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import { ReviewSession } from "./ReviewSession";
 import { MistakeJournal } from "./MistakeJournal";
@@ -13,7 +13,6 @@ const TABS = [
 ] as const;
 
 export function RevisionView() {
-  const router = useRouter();
   const params = useSearchParams();
   const tab = (params.get("tab") as (typeof TABS)[number]["key"]) ?? "review";
 
@@ -25,7 +24,7 @@ export function RevisionView() {
         {TABS.map((t) => (
           <button
             key={t.key}
-            onClick={() => router.replace(t.key === "review" ? "/revision" : `/revision?tab=${t.key}`)}
+            onClick={() => window.history.replaceState(null, "", t.key === "review" ? "/revision" : `/revision?tab=${t.key}`)}
             className={clsx(
               "-mb-px border-b-2 py-2.5 font-semibold transition-colors",
               tab === t.key ? "border-accent-strong font-medium text-fg" : "border-transparent text-fg-muted hover:text-fg",

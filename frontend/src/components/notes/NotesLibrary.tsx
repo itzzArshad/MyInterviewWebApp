@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import { ChevronRight, Folder, FolderOpen, FolderPlus, Loader2, MoreHorizontal, NotebookPen, Pin, Search } from "lucide-react";
 import { api } from "@/lib/api";
@@ -12,8 +12,10 @@ import { FolderPicker } from "./FolderPicker";
 
 type View = { folder: number | null; filter: string | null; tag: string | null; subject: string | null; q: string };
 
+/** What was loaded last, so coming back is instant. Refreshed in the background. */
+let last: { key: string; tree: NoteTree; notes: NoteSummary[]; paths: PathNode[] } | null = null;
+
 export function NotesLibrary() {
-  const router = useRouter();
   const params = useSearchParams();
   const view: View = {
     folder: params.get("folder") ? Number(params.get("folder")) : null,
@@ -22,9 +24,17 @@ export function NotesLibrary() {
     subject: params.get("subject"),
     q: params.get("q") ?? "",
   };
-  const [tree, setTree] = useState<NoteTree | null>(null);
-  const [notes, setNotes] = useState<NoteSummary[] | null>(null);
-  const [paths, setPaths] = useState<PathNode[]>([]);
+  // What the server filters by. The subject is picked out here, without asking again.
+  const asked = new URLSearchParams();
+  if (view.folder != null) asked.set("folder", String(view.folder));
+  if (view.filter) asked.set("filter", view.filter);
+  if (view.tag) asked.set("tag", view.tag);
+  if (view.q) asked.set("q", view.q);
+  const query = asked.toString();
+  const latest = useRef(query);
+  const [tree, setTree] = useState<NoteTree | null>(last?.tree ?? null);
+  const [notes, setNotes] = useState<NoteSummary[] | null>(last?.key === query ? last.notes : null);
+  const [paths, setPaths] = useState<PathNode[]>(last?.paths ?? []);
   const [search, setSearch] = useState(view.q);
   const [movingFolder, setMovingFolder] = useState<FolderNode | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,28 +48,25 @@ export function NotesLibrary() {
       if (v.tag) sp.set("tag", v.tag);
       if (v.subject) sp.set("subject", v.subject);
       if (v.q) sp.set("q", v.q);
-      router.replace(`/notes${sp.size ? `?${sp}` : ""}`);
+      window.history.replaceState(null, "", `/notes${sp.size ? `?${sp}` : ""}`); // no trip to the server
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [router, params],
+    [params],
   );
 
   const load = useCallback(async () => {
+    latest.current = query;
     try {
-      const sp = new URLSearchParams();
-      if (view.folder != null) sp.set("folder", String(view.folder));
-      if (view.filter) sp.set("filter", view.filter);
-      if (view.tag) sp.set("tag", view.tag);
-      if (view.q) sp.set("q", view.q);
-      const [t, n, p] = await Promise.all([api<NoteTree>("/notes/tree"), api<NoteSummary[]>(`/notes?${sp}`), api<PathNode[]>("/learn/tree")]);
+      const [t, n, p] = await Promise.all([api<NoteTree>("/notes/tree"), api<NoteSummary[]>(`/notes?${query}`), api<PathNode[]>("/learn/tree")]);
+      if (latest.current !== query) return; // another filter was chosen meanwhile
+      last = { key: query, tree: t, notes: n, paths: p };
       setPaths(p);
       setTree(t);
       setNotes(n);
     } catch (e) {
       setError((e as Error).message);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
+  }, [query]);
 
   useEffect(() => {
     load();

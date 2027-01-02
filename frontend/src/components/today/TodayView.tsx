@@ -17,11 +17,13 @@ const ICONS = {
   think: { icon: Lightbulb, colour: "bg-(--tile-think)" },
   explain: { icon: Mic, colour: "bg-(--tile-explain)" },
 } as const;
+/** What Today showed last, so coming back to it is instant. Refreshed in the background. */
+let lastToday: Today | null = null;
 const LENGTH_KEY = "academy.sessionLength";
 
 /** Home: one button that starts today's training, and proof that the days add up. */
 export function TodayView() {
-  const [data, setData] = useState<Today | null>(null);
+  const [data, setData] = useState<Today | null>(lastToday);
   const [error, setError] = useState<string | null>(null);
   const [len, setLen] = useState<SessionLength>(5);
 
@@ -30,6 +32,7 @@ export function TodayView() {
       .then((d) => {
         // During a deploy the site can be newer than the server for a few minutes.
         if (!d.week) throw new Error("The server is still updating. Try again in a few minutes.");
+        lastToday = d;
         setData(d);
         shareToday(d);
         setError(null);
